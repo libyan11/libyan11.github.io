@@ -86,6 +86,7 @@ header p { margin: 6px 0 0; color: var(--muted); }
 .bomb { --c1: #D9771E; --c2: #1A1410; }
 .spyteams { --c1: #B8323A; --c2: #1F3F7A; }
 .bluff { --c1: #8E2440; --c2: #22080F; }
+.defuse { --c1: #5E6A41; --c2: #1E2316; }
 
 /* the wheel for when nobody can decide */
 /* Game Night: a playlist of games in one room */
@@ -457,6 +458,15 @@ footer { margin-top: 28px; text-align: center; color: var(--muted); font-size: .
       </div>
       <span class="go" aria-hidden="true">›</span>
     </a>
+    <a class="game defuse" data-game="defuse" data-min="2" data-max="8" data-short="Defuse" href="/defuse/">
+      <span class="emblem"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><radialGradient id="hbS" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="#7a7a7a"/><stop offset=".45" stop-color="#2d2d2d"/><stop offset="1" stop-color="#080808"/></radialGradient><linearGradient id="hbC" x1="0" x2="1"><stop offset="0" stop-color="#e2e2e2"/><stop offset=".5" stop-color="#8c8c8c"/><stop offset="1" stop-color="#3f3f3f"/></linearGradient><radialGradient id="hbK"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="#FFC857"/><stop offset="1" stop-color="#FF6A3D" stop-opacity="0"/></radialGradient></defs><ellipse cx="31" cy="60.5" rx="17" ry="3" fill="#000" opacity=".4"/><circle cx="30" cy="38" r="21" fill="url(#hbS)"/><ellipse cx="22" cy="28" rx="7.5" ry="4.5" fill="#fff" opacity=".3" transform="rotate(-35 22 28)"/><rect x="25" y="9" width="13" height="10" rx="2.5" fill="url(#hbC)" transform="rotate(32 31 14)"/><path d="M41 11 Q50 4 55 11" fill="none" stroke="#e3d2b0" stroke-width="3" stroke-linecap="round"/><circle cx="56" cy="10" r="7" fill="url(#hbK)"/><circle cx="56" cy="10" r="2.5" fill="#fff"/></svg></span>
+      <div>
+        <h2>Defuse</h2>
+        <p>One of you sees the bomb, everyone else holds the manual. Talk fast and cut the right wire.</p>
+        <span class="chips"><span>2–8 players</span><span>Online rooms</span><span>English &amp; Arabic</span></span>
+      </div>
+      <span class="go" aria-hidden="true">›</span>
+    </a>
     <a class="game bluff" data-game="bluff" data-min="2" data-max="8" data-short="Bluff" href="/bluff/">
       <span class="emblem"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="14" y="6" width="34" height="48" rx="5" fill="#B8323A" transform="rotate(-12 31 30)"/><rect x="20" y="10" width="34" height="48" rx="5" fill="#FFFDF7" transform="rotate(10 37 34)"/><text x="37" y="44" font-size="24" text-anchor="middle" font-family="Arial" font-weight="bold" fill="#D6303A">?</text></svg></span>
       <div>
@@ -585,9 +595,9 @@ footer { margin-top: 28px; text-align: center; color: var(--muted); font-size: .
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('wheelModal').hidden) close(); if (e.key === 'Escape' && !$('nightModal').hidden) $('nightModal').hidden = true; });
 
   /* ---- Game Night: host picks games and rounds; friends join with the code ---- */
-  var NIGHT_GAMES = ['bluff', 'spyteams', 'bomb', 'fake', 'mafia', 'backgammon', 'words', 'draw', 'eights', 'trivia', 'letters', 'cluecards', 'imposter', 'closest', 'liars', 'spade', 'president', 'ludo', 'dominoes', 'four', 'checkers', 'dots', 'mancala', 'codebreaker', 'memory'];
+  var NIGHT_GAMES = ['defuse', 'bluff', 'spyteams', 'bomb', 'fake', 'mafia', 'backgammon', 'words', 'draw', 'eights', 'trivia', 'letters', 'cluecards', 'imposter', 'closest', 'liars', 'spade', 'president', 'ludo', 'dominoes', 'four', 'checkers', 'dots', 'mancala', 'codebreaker', 'memory'];
   var PRESETS = {
-    party: [['imposter', 2], ['draw', 1], ['trivia', 1], ['cluecards', 1], ['letters', 1]],
+    party: [['imposter', 2], ['draw', 1], ['defuse', 1], ['trivia', 1], ['cluecards', 1], ['letters', 1]],
     brain: [['four', 2], ['codebreaker', 2], ['checkers', 1], ['mancala', 1]],
     classic: [['eights', 1], ['ludo', 1], ['dominoes', 1], ['president', 2]]
   };

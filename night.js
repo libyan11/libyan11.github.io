@@ -29,7 +29,8 @@
     fake: { name: 'Fake Answers', path: '/fake-answers/' },
     bomb: { name: 'Word Bomb', path: '/word-bomb/' },
     spyteams: { name: 'Spy Teams', path: '/spy-teams/' },
-    bluff: { name: 'Bluff', path: '/bluff/' }
+    bluff: { name: 'Bluff', path: '/bluff/' },
+    defuse: { name: 'Defuse', path: '/defuse/' }
   };
   var RELAYS = [
     ['wss://public.cloud.shiftr.io:443', { username: 'public', password: 'public' }],
