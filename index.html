@@ -5,7 +5,7 @@
 <script>if("serviceWorker"in navigator&&location.protocol==="https:")addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Game Night</title>
-<meta name="description" content="Free party and card games to play with friends on your phones: Spade & Speak, President & Peasant, Grand Tour Tycoon, Ludo, Dominoes, Liar's Dice, Four in a Row, Checkers, Dots and Boxes, Mancala, Imposter, Closest Guess, Code Breaker, Memory Match, Trivia, the Letter Game, Clue Cards, Draw & Guess, Crazy Eights, Mafia, Backgammon, Word Guess, Fake Answers, Word Bomb, Spy Teams and Bluff. No accounts, no downloads.">
+<meta name="description" content="Free party and card games to play with friends on your phones: Spade & Speak, President & Peasant, Grand Tour Tycoon, Ludo, Dominoes, Liar's Dice, Four in a Row, Checkers, Dots and Boxes, Mancala, Imposter, Closest Guess, Match the Crowd, Wall Race, Sea Battle, Reversi, Code Breaker, Memory Match, Trivia, the Letter Game, Clue Cards, Draw & Guess, Crazy Eights, Mafia, Backgammon, Word Guess, Fake Answers, Word Bomb, Spy Teams, Bluff and Match the Crowd. No accounts, no downloads.">
 <meta property="og:title" content="Game Night">
 <meta property="og:description" content="Pick a game and play with friends on your phones. No accounts, no downloads.">
 <meta property="og:type" content="website">
@@ -72,6 +72,10 @@ header p { margin: 6px 0 0; color: var(--muted); }
 .mancala { --c1: #9A6236; --c2: #4A2A13; }
 .imposter { --c1: #C23A5B; --c2: #3B1530; }
 .closest { --c1: #D9780F; --c2: #12244A; }
+.crowd { --c1: #0E8A93; --c2: #0B2B33; }
+.wallrace { --c1: #3E7A5F; --c2: #14201C; }
+.seabattle { --c1: #14587C; --c2: #07202E; }
+.reversi { --c1: #2C7A4B; --c2: #10261C; }
 .codebreaker { --c1: #1E8A55; --c2: #1A1D24; }
 .memory { --c1: #D9487A; --c2: #3A2266; }
 .trivia { --c1: #6B3FD6; --c2: #1B1240; }
@@ -476,6 +480,42 @@ footer { margin-top: 28px; text-align: center; color: var(--muted); font-size: .
       </div>
       <span class="go" aria-hidden="true">›</span>
     </a>
+    <a class="game crowd" data-game="crowd" data-min="2" data-max="8" data-short="Match the Crowd" href="/match-the-crowd/">
+      <span class="emblem"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28" fill="#FFC531"/><circle cx="21" cy="29" r="6" fill="#0B2B33"/><circle cx="43" cy="29" r="6" fill="#0B2B33"/><path d="M10 50a11 11 0 0 1 22 0zM32 50a11 11 0 0 1 22 0z" fill="#0B2B33"/><circle cx="32" cy="25" r="7" fill="#5EE0B5"/><path d="M21 52a11 11 0 0 1 22 0z" fill="#5EE0B5"/></svg></span>
+      <div>
+        <h2>Match the Crowd</h2>
+        <p>Name a fruit you'd bring to a picnic. Everyone answers in secret; score for every friend who wrote the same thing.</p>
+        <span class="chips"><span>2–8 players</span><span>Online rooms</span><span>vs computer</span><span>English + العربية</span></span>
+      </div>
+      <span class="go" aria-hidden="true">›</span>
+    </a>
+    <a class="game wallrace" data-game="wallrace" data-min="2" data-max="4" data-short="Wall Race" href="/wall-race/">
+      <span class="emblem"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="6" y="6" width="52" height="52" rx="8" fill="#F2C14E"/><rect x="14" y="30" width="36" height="5" rx="2" fill="#14201C"/><circle cx="32" cy="46" r="6" fill="#14201C"/><circle cx="20" cy="18" r="5" fill="#fff"/></svg></span>
+      <div>
+        <h2>Wall Race</h2>
+        <p>Race your pawn across the board, or drop a wall to block your rivals. Think ahead, don't trap anyone completely.</p>
+        <span class="chips"><span>2–4 players</span><span>Online rooms</span><span>vs computer</span></span>
+      </div>
+      <span class="go" aria-hidden="true">›</span>
+    </a>
+    <a class="game seabattle" data-game="seabattle" data-min="2" data-max="2" data-short="Sea Battle" href="/sea-battle/">
+      <span class="emblem"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="6" y="6" width="52" height="52" rx="10" fill="#14587C"/><rect x="12" y="38" width="30" height="9" rx="4" fill="#9AA7B3"/><rect x="24" y="18" width="9" height="30" rx="4" fill="#9AA7B3"/><path d="M42 12l10 10M52 12L42 22" stroke="#FF5E5E" stroke-width="4" stroke-linecap="round"/><circle cx="48" cy="46" r="4" fill="#E8F4FF"/></svg></span>
+      <div>
+        <h2>Sea Battle</h2>
+        <p>Hide your fleet, then take turns firing at your rival's waters. Sink every ship first.</p>
+        <span class="chips"><span>2 players</span><span>Online rooms</span><span>vs computer</span></span>
+      </div>
+      <span class="go" aria-hidden="true">›</span>
+    </a>
+    <a class="game reversi" data-game="reversi" data-min="2" data-max="2" data-short="Reversi" href="/reversi/">
+      <span class="emblem"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="6" y="6" width="52" height="52" rx="10" fill="#2C7A4B"/><circle cx="22" cy="22" r="10" fill="#1c1c1c"/><circle cx="42" cy="22" r="10" fill="#f3efe6"/><circle cx="22" cy="42" r="10" fill="#f3efe6"/><circle cx="42" cy="42" r="10" fill="#1c1c1c"/></svg></span>
+      <div>
+        <h2>Reversi</h2>
+        <p>Trap your rival's discs between yours and flip them. Grab the corners, finish with the most.</p>
+        <span class="chips"><span>2 players</span><span>Online rooms</span><span>vs computer</span></span>
+      </div>
+      <span class="go" aria-hidden="true">›</span>
+    </a>
   </nav>
 
   <p class="extra">No internet? Any game you have opened once on this phone still works against the computer (Imposter works passing one phone), and <a href="/spade-and-speak/play/">Spade &amp; Speak on one phone</a> works offline too.</p>
@@ -595,7 +635,7 @@ footer { margin-top: 28px; text-align: center; color: var(--muted); font-size: .
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('wheelModal').hidden) close(); if (e.key === 'Escape' && !$('nightModal').hidden) $('nightModal').hidden = true; });
 
   /* ---- Game Night: host picks games and rounds; friends join with the code ---- */
-  var NIGHT_GAMES = ['defuse', 'bluff', 'spyteams', 'bomb', 'fake', 'mafia', 'backgammon', 'words', 'draw', 'eights', 'trivia', 'letters', 'cluecards', 'imposter', 'closest', 'liars', 'spade', 'president', 'ludo', 'dominoes', 'four', 'checkers', 'dots', 'mancala', 'codebreaker', 'memory'];
+  var NIGHT_GAMES = ['defuse', 'bluff', 'spyteams', 'bomb', 'fake', 'mafia', 'backgammon', 'words', 'draw', 'eights', 'trivia', 'letters', 'cluecards', 'imposter', 'closest', 'liars', 'spade', 'president', 'ludo', 'dominoes', 'four', 'checkers', 'dots', 'mancala', 'codebreaker', 'memory', 'crowd', 'wallrace', 'seabattle', 'reversi'];
   var PRESETS = {
     party: [['imposter', 2], ['draw', 1], ['defuse', 1], ['trivia', 1], ['cluecards', 1], ['letters', 1]],
     brain: [['four', 2], ['codebreaker', 2], ['checkers', 1], ['mancala', 1]],

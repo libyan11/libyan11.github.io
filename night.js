@@ -30,7 +30,11 @@
     bomb: { name: 'Word Bomb', path: '/word-bomb/' },
     spyteams: { name: 'Spy Teams', path: '/spy-teams/' },
     bluff: { name: 'Bluff', path: '/bluff/' },
-    defuse: { name: 'Defuse', path: '/defuse/' }
+    defuse: { name: 'Defuse', path: '/defuse/' },
+    crowd: { name: 'Match the Crowd', path: '/match-the-crowd/' },
+    wallrace: { name: 'Wall Race', path: '/wall-race/' },
+    seabattle: { name: 'Sea Battle', path: '/sea-battle/' },
+    reversi: { name: 'Reversi', path: '/reversi/' }
   };
   var RELAYS = [
     ['wss://public.cloud.shiftr.io:443', { username: 'public', password: 'public' }],

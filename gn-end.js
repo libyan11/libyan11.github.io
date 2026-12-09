@@ -44,7 +44,11 @@
     { key: 'bomb', name: 'Word Bomb', path: '/word-bomb/', icon: '💣', kind: 'word', min: 2, max: 10, line: 'Type a word before the bomb blows' },
     { key: 'spyteams', name: 'Spy Teams', path: '/spy-teams/', icon: '🕶️', kind: 'word', min: 4, max: 16, line: 'Spymasters give one-word clues' },
     { key: 'defuse', name: 'Defuse', path: '/defuse/', icon: '🧨', kind: 'puzzle', min: 2, max: 8, line: 'One sees the bomb, the rest hold the manual' },
-    { key: 'bluff', name: 'Bluff', path: '/bluff/', icon: '🎭', kind: 'cards', min: 2, max: 8, line: 'Play cards face down, call the lie' }
+    { key: 'bluff', name: 'Bluff', path: '/bluff/', icon: '🎭', kind: 'cards', min: 2, max: 8, line: 'Play cards face down, call the lie' },
+    { key: 'crowd', name: 'Match the Crowd', path: '/match-the-crowd/', icon: '👥', kind: 'party', min: 2, max: 8, line: 'Think like your friends, score when you match' },
+    { key: 'wallrace', name: 'Wall Race', path: '/wall-race/', icon: '🧱', kind: 'board', min: 2, max: 4, line: 'Race across, block with walls' },
+    { key: 'seabattle', name: 'Sea Battle', path: '/sea-battle/', icon: '🚢', kind: 'board', min: 2, max: 2, line: 'Hide your fleet, sink theirs' },
+    { key: 'reversi', name: 'Reversi', path: '/reversi/', icon: '⚫', kind: 'board', min: 2, max: 2, line: 'Flip the board, grab the corners' }
   ];
 
   var here = null;
