@@ -34,7 +34,10 @@
     crowd: { name: 'Match the Crowd', path: '/match-the-crowd/' },
     wallrace: { name: 'Wall Race', path: '/wall-race/' },
     seabattle: { name: 'Sea Battle', path: '/sea-battle/' },
-    reversi: { name: 'Reversi', path: '/reversi/' }
+    reversi: { name: 'Reversi', path: '/reversi/' },
+    gomoku: { name: 'Gomoku', path: '/gomoku/' },
+    hex: { name: 'Hex', path: '/hex/' },
+    survey: { name: 'Survey Showdown', path: '/survey-showdown/' }
   };
   var RELAYS = [
     ['wss://public.cloud.shiftr.io:443', { username: 'public', password: 'public' }],

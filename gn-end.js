@@ -48,7 +48,10 @@
     { key: 'crowd', name: 'Match the Crowd', path: '/match-the-crowd/', icon: '👥', kind: 'party', min: 2, max: 8, line: 'Think like your friends, score when you match' },
     { key: 'wallrace', name: 'Wall Race', path: '/wall-race/', icon: '🧱', kind: 'board', min: 2, max: 4, line: 'Race across, block with walls' },
     { key: 'seabattle', name: 'Sea Battle', path: '/sea-battle/', icon: '🚢', kind: 'board', min: 2, max: 2, line: 'Hide your fleet, sink theirs' },
-    { key: 'reversi', name: 'Reversi', path: '/reversi/', icon: '⚫', kind: 'board', min: 2, max: 2, line: 'Flip the board, grab the corners' }
+    { key: 'reversi', name: 'Reversi', path: '/reversi/', icon: '⚫', kind: 'board', min: 2, max: 2, line: 'Flip the board, grab the corners' },
+    { key: 'gomoku', name: 'Gomoku', path: '/gomoku/', icon: '⚪', kind: 'board', min: 2, max: 2, line: 'Five in a row wins' },
+    { key: 'hex', name: 'Hex', path: '/hex/', icon: '⬡', kind: 'board', min: 2, max: 2, line: 'Connect your two sides' },
+    { key: 'survey', name: 'Survey Showdown', path: '/survey-showdown/', icon: '📊', kind: 'party', min: 2, max: 8, line: 'Guess the survey board' }
   ];
 
   var here = null;

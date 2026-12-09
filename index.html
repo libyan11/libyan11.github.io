@@ -5,7 +5,7 @@
 <script>if("serviceWorker"in navigator&&location.protocol==="https:")addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Game Night</title>
-<meta name="description" content="Free party and card games to play with friends on your phones: Spade & Speak, President & Peasant, Grand Tour Tycoon, Ludo, Dominoes, Liar's Dice, Four in a Row, Checkers, Dots and Boxes, Mancala, Imposter, Closest Guess, Match the Crowd, Wall Race, Sea Battle, Reversi, Code Breaker, Memory Match, Trivia, the Letter Game, Clue Cards, Draw & Guess, Crazy Eights, Mafia, Backgammon, Word Guess, Fake Answers, Word Bomb, Spy Teams, Bluff and Match the Crowd. No accounts, no downloads.">
+<meta name="description" content="Free party and card games to play with friends on your phones: Spade & Speak, President & Peasant, Grand Tour Tycoon, Ludo, Dominoes, Liar's Dice, Four in a Row, Checkers, Dots and Boxes, Mancala, Imposter, Closest Guess, Match the Crowd, Wall Race, Sea Battle, Reversi, Gomoku, Hex, Survey Showdown, Code Breaker, Memory Match, Trivia, the Letter Game, Clue Cards, Draw & Guess, Crazy Eights, Mafia, Backgammon, Word Guess, Fake Answers, Word Bomb, Spy Teams, Bluff and Match the Crowd. No accounts, no downloads.">
 <meta property="og:title" content="Game Night">
 <meta property="og:description" content="Pick a game and play with friends on your phones. No accounts, no downloads.">
 <meta property="og:type" content="website">
@@ -76,6 +76,9 @@ header p { margin: 6px 0 0; color: var(--muted); }
 .wallrace { --c1: #3E7A5F; --c2: #14201C; }
 .seabattle { --c1: #14587C; --c2: #07202E; }
 .reversi { --c1: #2C7A4B; --c2: #10261C; }
+.gomoku { --c1: #A57A3C; --c2: #2A1D12; }
+.hex { --c1: #3E6EB4; --c2: #141A2B; }
+.survey { --c1: #7A3DB8; --c2: #2A1049; }
 .codebreaker { --c1: #1E8A55; --c2: #1A1D24; }
 .memory { --c1: #D9487A; --c2: #3A2266; }
 .trivia { --c1: #6B3FD6; --c2: #1B1240; }
@@ -516,6 +519,33 @@ footer { margin-top: 28px; text-align: center; color: var(--muted); font-size: .
       </div>
       <span class="go" aria-hidden="true">›</span>
     </a>
+    <a class="game gomoku" data-game="gomoku" data-min="2" data-max="2" data-short="Gomoku" href="/gomoku/">
+      <span class="emblem"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="6" y="6" width="52" height="52" rx="10" fill="#C99A55"/><path d="M19 6v52M32 6v52M45 6v52M6 19h52M6 32h52M6 45h52" stroke="#7A5524" stroke-width="2"/><circle cx="19" cy="19" r="7" fill="#1a1a1a"/><circle cx="32" cy="32" r="7" fill="#f4f0e6"/><circle cx="45" cy="45" r="7" fill="#1a1a1a"/></svg></span>
+      <div>
+        <h2>Gomoku</h2>
+        <p>Be first to line up five stones in a row on a big board. Block your rival while you build.</p>
+        <span class="chips"><span>2 players</span><span>Online rooms</span><span>vs computer</span></span>
+      </div>
+      <span class="go" aria-hidden="true">›</span>
+    </a>
+    <a class="game hex" data-game="hex" data-min="2" data-max="2" data-short="Hex" href="/hex/">
+      <span class="emblem"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="6" y="6" width="52" height="52" rx="10" fill="#2A3558"/><path d="M22 14l8 5v10l-8 5-8-5V19z" fill="#E2574C"/><path d="M42 30l8 5v10l-8 5-8-5V35z" fill="#3E8EDE"/><path d="M26 36l6 3.5V47l-6 3.5-6-3.5v-7.5z" fill="#E2574C"/></svg></span>
+      <div>
+        <h2>Hex</h2>
+        <p>Join your two sides of the board with a chain of hexagons. There are never any draws.</p>
+        <span class="chips"><span>2 players</span><span>Online rooms</span><span>vs computer</span></span>
+      </div>
+      <span class="go" aria-hidden="true">›</span>
+    </a>
+    <a class="game survey" data-game="survey" data-min="2" data-max="8" data-short="Survey Showdown" href="/survey-showdown/">
+      <span class="emblem"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="4" y="8" width="56" height="48" rx="9" fill="#5B2A8F"/><rect x="10" y="15" width="44" height="8" rx="3" fill="#FFC531"/><rect x="10" y="27" width="34" height="8" rx="3" fill="#F2F5FC"/><rect x="10" y="39" width="24" height="8" rx="3" fill="#A3B1D1"/></svg></span>
+      <div>
+        <h2>Survey Showdown</h2>
+        <p>Guess the most popular answers on a hidden survey board. Common answers score big.</p>
+        <span class="chips"><span>2–8 players</span><span>Online rooms</span><span>vs computer</span><span>English + العربية</span></span>
+      </div>
+      <span class="go" aria-hidden="true">›</span>
+    </a>
   </nav>
 
   <p class="extra">No internet? Any game you have opened once on this phone still works against the computer (Imposter works passing one phone), and <a href="/spade-and-speak/play/">Spade &amp; Speak on one phone</a> works offline too.</p>
@@ -635,7 +665,7 @@ footer { margin-top: 28px; text-align: center; color: var(--muted); font-size: .
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('wheelModal').hidden) close(); if (e.key === 'Escape' && !$('nightModal').hidden) $('nightModal').hidden = true; });
 
   /* ---- Game Night: host picks games and rounds; friends join with the code ---- */
-  var NIGHT_GAMES = ['defuse', 'bluff', 'spyteams', 'bomb', 'fake', 'mafia', 'backgammon', 'words', 'draw', 'eights', 'trivia', 'letters', 'cluecards', 'imposter', 'closest', 'liars', 'spade', 'president', 'ludo', 'dominoes', 'four', 'checkers', 'dots', 'mancala', 'codebreaker', 'memory', 'crowd', 'wallrace', 'seabattle', 'reversi'];
+  var NIGHT_GAMES = ['defuse', 'bluff', 'spyteams', 'bomb', 'fake', 'mafia', 'backgammon', 'words', 'draw', 'eights', 'trivia', 'letters', 'cluecards', 'imposter', 'closest', 'liars', 'spade', 'president', 'ludo', 'dominoes', 'four', 'checkers', 'dots', 'mancala', 'codebreaker', 'memory', 'crowd', 'wallrace', 'seabattle', 'reversi', 'gomoku', 'hex', 'survey'];
   var PRESETS = {
     party: [['imposter', 2], ['draw', 1], ['defuse', 1], ['trivia', 1], ['cluecards', 1], ['letters', 1]],
     brain: [['four', 2], ['codebreaker', 2], ['checkers', 1], ['mancala', 1]],
