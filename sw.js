@@ -29,10 +29,21 @@ function page(req, key) {
     });
   });
 }
+/* The hub itself: show the saved copy at once (no waiting on a slow connection) and fetch a fresh copy
+   in the background for next time. Only the very first visit waits for the network. Games are not
+   handled this way: they always try the network first so everyone in a room runs the same version. */
+function hub(e) {
+  const net = fetch(e.request).then(res => {
+    if (res.ok) { const copy = res.clone(); return caches.open(CACHE).then(c => c.put(HOME, copy)).catch(() => {}).then(() => res); }
+    return res;
+  });
+  e.waitUntil(net.catch(() => {}));
+  return caches.match(HOME).then(saved => saved || net.catch(() => new Response(NOT_SAVED, { headers: { 'Content-Type': 'text/html; charset=utf-8' } })));
+}
 self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET' || req.mode !== 'navigate') return;
   const url = new URL(req.url);
   if (url.origin !== location.origin) return;
-  e.respondWith(page(req, url.pathname === '/' ? HOME : null));
+  e.respondWith(url.pathname === '/' ? hub(e) : page(req, null));
 });

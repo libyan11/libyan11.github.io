@@ -246,6 +246,19 @@
     }
   }, true);
 
+  /* ---------- "last played here" for the hub's Continue and Played lately rows ----------
+     One tiny localStorage write when the game opens, then at most one every 30 s while it renders. */
+  var touchedAt = 0;
+  function touch() {
+    touchedAt = Date.now();
+    var r = ls('gn-recent', {});
+    if (typeof r !== 'object' || !r) r = {};
+    r[here.key] = touchedAt;
+    if (NIGHT) r.night = touchedAt;
+    lsSet('gn-recent', r);
+  }
+  touch();
+
   /* ---------- watching the game ---------- */
   var prev = null, pend = 0;
   function markPlayed() { var s = st(), p = s.played[here.key] || { n: 0 }; s.played[here.key] = { n: p.n + 1, t: Date.now() }; lsSet('gn-end', s); }
@@ -259,6 +272,7 @@
   function seen(v) {
     try {
       lastV = v;
+      if (Date.now() - touchedAt > 30000) touch();
       if (!v) { prev = null; clearTimeout(pend); return; }
       var o = isOver(v);
       if (o && prev === false) over();
