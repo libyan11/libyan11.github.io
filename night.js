@@ -37,7 +37,12 @@
     reversi: { name: 'Reversi', path: '/reversi/' },
     gomoku: { name: 'Gomoku', path: '/gomoku/' },
     hex: { name: 'Hex', path: '/hex/' },
-    survey: { name: 'Survey Showdown', path: '/survey-showdown/' }
+    survey: { name: 'Survey Showdown', path: '/survey-showdown/' },
+    dial: { name: 'Dial It In', path: '/dial-it-in/' },
+    oneword: { name: 'One Word Only', path: '/one-word-only/' },
+    dama: { name: 'Dama', path: '/dama/' },
+    sketch: { name: 'Pass the Sketch', path: '/pass-the-sketch/' },
+    hand: { name: 'Hand', path: '/hand/' }
   };
   var RELAYS = [
     ['wss://public.cloud.shiftr.io:443', { username: 'public', password: 'public' }],

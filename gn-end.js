@@ -51,7 +51,12 @@
     { key: 'reversi', name: 'Reversi', path: '/reversi/', icon: '⚫', kind: 'board', min: 2, max: 2, line: 'Flip the board, grab the corners' },
     { key: 'gomoku', name: 'Gomoku', path: '/gomoku/', icon: '⚪', kind: 'board', min: 2, max: 2, line: 'Five in a row wins' },
     { key: 'hex', name: 'Hex', path: '/hex/', icon: '⬡', kind: 'board', min: 2, max: 2, line: 'Connect your two sides' },
-    { key: 'survey', name: 'Survey Showdown', path: '/survey-showdown/', icon: '📊', kind: 'party', min: 2, max: 8, line: 'Guess the survey board' }
+    { key: 'survey', name: 'Survey Showdown', path: '/survey-showdown/', icon: '📊', kind: 'party', min: 2, max: 8, line: 'Guess the survey board' },
+    { key: 'dial', name: 'Dial It In', path: '/dial-it-in/', icon: '🎯', kind: 'party', min: 2, max: 10, line: 'Read your friend\'s mind with one clue' },
+    { key: 'oneword', name: 'One Word Only', path: '/one-word-only/', icon: '💬', kind: 'party', min: 3, max: 8, line: 'Team up to guess the word' },
+    { key: 'dama', name: 'Dama', path: '/dama/', icon: '♛', kind: 'board', min: 2, max: 2, line: 'Arabic checkers' },
+    { key: 'sketch', name: 'Pass the Sketch', path: '/pass-the-sketch/', icon: '✏️', kind: 'party', min: 3, max: 10, line: 'Draw, guess, laugh' },
+    { key: 'hand', name: 'Hand', path: '/hand/', icon: '🃏', kind: 'cards', min: 2, max: 4, line: 'Arabic rummy' }
   ];
 
   var here = null;

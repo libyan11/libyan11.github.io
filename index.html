@@ -5,7 +5,7 @@
 <script>if("serviceWorker"in navigator&&location.protocol==="https:")addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Game Night</title>
-<meta name="description" content="Free party and card games to play with friends on your phones: Spade & Speak, President & Peasant, Grand Tour Tycoon, Ludo, Dominoes, Liar's Dice, Four in a Row, Checkers, Dots and Boxes, Mancala, Imposter, Closest Guess, Match the Crowd, Wall Race, Sea Battle, Reversi, Gomoku, Hex, Survey Showdown, Code Breaker, Memory Match, Trivia, the Letter Game, Clue Cards, Draw & Guess, Crazy Eights, Mafia, Backgammon, Word Guess, Fake Answers, Word Bomb, Spy Teams, Bluff and Match the Crowd. No accounts, no downloads.">
+<meta name="description" content="Free party and card games to play with friends on your phones: Spade & Speak, President & Peasant, Grand Tour Tycoon, Ludo, Dominoes, Liar's Dice, Four in a Row, Checkers, Dots and Boxes, Mancala, Imposter, Closest Guess, Match the Crowd, Wall Race, Sea Battle, Reversi, Gomoku, Hex, Survey Showdown, Dial It In, Code Breaker, Memory Match, Trivia, the Letter Game, Clue Cards, Draw & Guess, Crazy Eights, Mafia, Backgammon, Word Guess, Fake Answers, Word Bomb, Spy Teams, Bluff and Match the Crowd. No accounts, no downloads.">
 <meta property="og:title" content="Game Night">
 <meta property="og:description" content="Pick a game and play with friends on your phones. No accounts, no downloads.">
 <meta property="og:type" content="website">
@@ -82,6 +82,11 @@ header p { margin: 6px 0 0; color: var(--muted); }
 .gomoku { --c1: #A57A3C; --c2: #2A1D12; }
 .hex { --c1: #3E6EB4; --c2: #141A2B; }
 .survey { --c1: #7A3DB8; --c2: #2A1049; }
+.dial { --c1: #E0674A; --c2: #0F1F2E; }
+.oneword { --c1: #D9962B; --c2: #2A1418; }
+.dama { --c1: #A9773F; --c2: #2B1D12; }
+.sketch { --c1: #B04FB5; --c2: #2E1A2F; }
+.hand { --c1: #2E8B57; --c2: #0F2B22; }
 .codebreaker { --c1: #1E8A55; --c2: #1A1D24; }
 .memory { --c1: #D9487A; --c2: #3A2266; }
 .trivia { --c1: #6B3FD6; --c2: #1B1240; }
@@ -688,6 +693,51 @@ footer { margin-top: 28px; text-align: center; color: var(--muted); font-size: .
       </div>
       <span class="go" aria-hidden="true">›</span>
     </a>
+    <a class="game dial" data-game="dial" data-min="2" data-max="10" data-short="Dial It In" href="/dial-it-in/">
+      <span class="emblem"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M6 46a26 26 0 0 1 52 0z" fill="#163246"/><path d="M32 46L20 26" stroke="#FF7A59" stroke-width="4" stroke-linecap="round"/><path d="M12 46a20 20 0 0 1 4-12" stroke="#4FA3BF" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M48 32a20 20 0 0 1 4 14" stroke="#FFB347" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="32" cy="46" r="4.5" fill="#F2F5FC"/></svg></span>
+      <div>
+        <h2>Dial It In</h2>
+        <p>One player sees a secret spot between two opposites and gives a clue. Everyone else turns the dial to guess it.</p>
+        <span class="chips"><span>2–10 players</span><span>Online rooms</span><span>vs computer</span><span>English + العربية</span></span>
+      </div>
+      <span class="go" aria-hidden="true">›</span>
+    </a>
+    <a class="game oneword" data-game="oneword" data-min="3" data-max="8" data-short="One Word Only" href="/one-word-only/">
+      <span class="emblem"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="10" y="12" width="44" height="40" rx="8" fill="#3A1C24" stroke="#FFC531" stroke-width="3"/><path d="M22 40l8-18 8 18M25 34h10" stroke="#FFC531" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      <div>
+        <h2>One Word Only</h2>
+        <p>Everyone writes one word to help a friend guess a secret word. Matching clues are crossed out.</p>
+        <span class="chips"><span>3–8 players</span><span>Online rooms</span><span>vs computer</span><span>English + العربية</span></span>
+      </div>
+      <span class="go" aria-hidden="true">›</span>
+    </a>
+    <a class="game dama" data-game="dama" data-min="2" data-max="2" data-short="Dama" href="/dama/">
+      <span class="emblem"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="4" y="4" width="56" height="56" rx="10" fill="#B98B52"/><rect x="4" y="4" width="28" height="28" rx="10" fill="#D9B77E"/><rect x="32" y="32" width="28" height="28" rx="10" fill="#D9B77E"/><circle cx="18" cy="18" r="9" fill="#2a1d16"/><circle cx="46" cy="46" r="9" fill="#f6efe2"/></svg></span>
+      <div>
+        <h2>Dama</h2>
+        <p>The Arabic checkers. Move forward or sideways, jump to capture, and crown a flying king.</p>
+        <span class="chips"><span>2 players</span><span>Online rooms</span><span>vs computer</span></span>
+      </div>
+      <span class="go" aria-hidden="true">›</span>
+    </a>
+    <a class="game sketch" data-game="sketch" data-min="3" data-max="10" data-short="Pass the Sketch" href="/pass-the-sketch/">
+      <span class="emblem"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="8" y="8" width="48" height="48" rx="9" fill="#fff"/><path d="M16 40c6-18 10 8 16-8s10 6 16-10" stroke="#e53935" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M18 22h14" stroke="#1e88e5" stroke-width="4" stroke-linecap="round"/></svg></span>
+      <div>
+        <h2>Pass the Sketch</h2>
+        <p>The telephone game with drawings. Write, draw, guess, and watch it all go wrong.</p>
+        <span class="chips"><span>3–10 players</span><span>Online rooms</span><span>Drawing</span></span>
+      </div>
+      <span class="go" aria-hidden="true">›</span>
+    </a>
+    <a class="game hand" data-game="hand" data-min="2" data-max="4" data-short="Hand" href="/hand/">
+      <span class="emblem"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="14" y="8" width="30" height="42" rx="5" fill="#fbf8f0" stroke="#999" stroke-width="1.5" transform="rotate(-12 29 29)"/><rect x="22" y="10" width="30" height="42" rx="5" fill="#fbf8f0" stroke="#999" stroke-width="1.5" transform="rotate(10 37 31)"/><text x="31" y="38" font-size="20" font-weight="800" fill="#c62828" font-family="sans-serif">♥</text></svg></span>
+      <div>
+        <h2>Hand</h2>
+        <p>The classic Arabic rummy. Open with 51 points, add to the table, and go out first.</p>
+        <span class="chips"><span>2–4 players</span><span>Online rooms</span><span>vs computer</span><span>هاند</span></span>
+      </div>
+      <span class="go" aria-hidden="true">›</span>
+    </a>
   </nav>
   <div class="nores" id="nores" hidden></div>
 <script>
@@ -741,7 +791,12 @@ footer { margin-top: 28px; text-align: center; color: var(--muted); font-size: .
     reversi: ['board', 'discs flip'],
     gomoku: ['board', 'five stones'],
     hex: ['board', 'hexagons connect'],
-    survey: ['party', 'survey popular answers poll']
+    survey: ['party', 'survey popular answers poll'],
+    dial: ['party', 'wavelength spectrum clue guess dial mind reading psychic'],
+    oneword: ['party', 'just one clue word team co-op cooperative guess كلمة'],
+    dama: ['board', 'arabic checkers draughts دامة داما dama'],
+    sketch: ['party', 'telephone drawing gartic pictionary draw chain رسم'],
+    hand: ['cards', 'rummy arabic هاند 51 meld sets runs']
   };
   var KINDS = [['party', 'Party'], ['cards', 'Cards & dice'], ['board', 'Board games'], ['quiz', 'Quiz & words'], ['puzzle', 'Puzzles'], ['other', 'More games']];
   var KIND_NAME = {}, KIND_WORDS = { party: 'party group', cards: 'cards card', board: 'board', quiz: 'quiz words', puzzle: 'puzzle puzzles brain', other: '' };
@@ -896,7 +951,7 @@ footer { margin-top: 28px; text-align: center; color: var(--muted); font-size: .
   /* ---- Continue: rooms and games you left (closed tab, crash, flat battery) ----
      Reads the saves each game already keeps on this phone. Hosts: the game's own 3 hour reopen window.
      Joined rooms: only if that game was open in the last 3 hours. Games against the computer: 14 days. */
-  var PFX = { president: 'pp', ludo: 'ld', dominoes: 'dm', liars: 'lq', four: 'fr', checkers: 'ck', dots: 'db', mancala: 'mc', imposter: 'im', closest: 'cg', codebreaker: 'cb', memory: 'mm', trivia: 'tv', letters: 'lg', cluecards: 'cc', draw: 'dg', eights: 'ce', mafia: 'mf', backgammon: 'bg', words: 'wg', fake: 'fa', bomb: 'wb', spyteams: 'st', defuse: 'df', bluff: 'bl', crowd: 'mt', wallrace: 'wr', seabattle: 'sb', reversi: 'rv', gomoku: 'gk', hex: 'hx', survey: 'sv' };
+  var PFX = { president: 'pp', ludo: 'ld', dominoes: 'dm', liars: 'lq', four: 'fr', checkers: 'ck', dots: 'db', mancala: 'mc', imposter: 'im', closest: 'cg', codebreaker: 'cb', memory: 'mm', trivia: 'tv', letters: 'lg', cluecards: 'cc', draw: 'dg', eights: 'ce', mafia: 'mf', backgammon: 'bg', words: 'wg', fake: 'fa', bomb: 'wb', spyteams: 'st', defuse: 'df', bluff: 'bl', crowd: 'mt', wallrace: 'wr', seabattle: 'sb', reversi: 'rv', gomoku: 'gk', hex: 'hx', survey: 'sv', dial: 'di', oneword: 'ow', dama: 'dq', sketch: 'ps', hand: 'hd' };
   var HOUR = 36e5, DONE = { lobby: 1, over: 1, end: 1, gameover: 1 };
   function ago(t) {
     var m = Math.round((Date.now() - t) / 6e4);
@@ -1111,7 +1166,7 @@ footer { margin-top: 28px; text-align: center; color: var(--muted); font-size: .
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('wheelModal').hidden) close(); if (e.key === 'Escape' && !$('nightModal').hidden) $('nightModal').hidden = true; });
 
   /* ---- Game Night: host picks games and rounds; friends join with the code ---- */
-  var NIGHT_GAMES = ['defuse', 'bluff', 'spyteams', 'bomb', 'fake', 'mafia', 'backgammon', 'words', 'draw', 'eights', 'trivia', 'letters', 'cluecards', 'imposter', 'closest', 'liars', 'spade', 'president', 'ludo', 'dominoes', 'four', 'checkers', 'dots', 'mancala', 'codebreaker', 'memory', 'crowd', 'wallrace', 'seabattle', 'reversi', 'gomoku', 'hex', 'survey'];
+  var NIGHT_GAMES = ['defuse', 'bluff', 'spyteams', 'bomb', 'fake', 'mafia', 'backgammon', 'words', 'draw', 'eights', 'trivia', 'letters', 'cluecards', 'imposter', 'closest', 'liars', 'spade', 'president', 'ludo', 'dominoes', 'four', 'checkers', 'dots', 'mancala', 'codebreaker', 'memory', 'crowd', 'wallrace', 'seabattle', 'reversi', 'gomoku', 'hex', 'survey', 'dial', 'oneword', 'dama', 'sketch', 'hand'];
   var PRESETS = {
     party: [['imposter', 2], ['draw', 1], ['defuse', 1], ['trivia', 1], ['cluecards', 1], ['letters', 1]],
     brain: [['four', 2], ['codebreaker', 2], ['checkers', 1], ['mancala', 1]],
