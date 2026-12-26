@@ -291,6 +291,7 @@
     else if (a === 'go') { clearTimeout(moveTimer); go(); }
     else if (a === 'name') { var n = (document.getElementById('gnName').value || '').trim().slice(0, 14); if (!n) return; N.name = n; setLS('gn-name', n); save(); location.reload(); }
     else if (a === 'quit') {
+      if (N.host && !b.getAttribute('data-sure')) { b.setAttribute('data-sure', '1'); b.textContent = 'Tap again to end it for everyone'; setTimeout(function () { b.removeAttribute('data-sure'); b.textContent = 'End the Game Night'; }, 4000); return; }
       if (N.host) { N.over = true; N.move = null; publish(); }
       setLS('gn-night', null); setLS('gn-night-view', null);
       leaveTo(location.pathname + location.hash);
@@ -304,6 +305,7 @@
     code: function () { return N.name ? N.code : ''; },
     name: function () { return N.name; },
     isHost: function () { return !!N.host; },
+    idx: function () { return N.host ? N.idx : null; },
     game: function () { return here; },
     report: report
   };

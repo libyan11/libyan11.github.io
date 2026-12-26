@@ -14,12 +14,12 @@
 
   var LOG_URL = 'https://script.google.com/macros/s/AKfycbwIDuuDRhrCmpsr28mCGJp2kut1m7xUg5qlHcaMXpHbzVrLxCCMcgoWUfRE2oPPN4qPIg/exec';
   var LOG_KEY = 'sps-log-1';
-  var DELAY = 3200, GAP = 5 * 60 * 1000, DAY = 864e5;
+  var DELAY = 7000, GAP = 5 * 60 * 1000, DAY = 864e5;
 
   /* every game: where it lives, how many can play, and what kind of game it is (for "same vibe") */
   var CAT = [
     { key: 'spade', name: 'Spade & Speak', path: '/spade-and-speak/', icon: '🎤', kind: 'party', min: 4, max: 12, line: 'Describe the word before time runs out' },
-    { key: 'president', name: 'President & Peasant', path: '/president-and-peasant/', icon: '👑', kind: 'cards', min: 2, max: 6, line: 'Shed your cards, climb the ranks' },
+    { key: 'president', name: 'President & Peasant', path: '/president-and-peasant/', icon: '👑', kind: 'cards', min: 2, max: 8, line: 'Shed your cards, climb the ranks' },
     { key: 'tycoon', name: 'Grand Tour Tycoon', path: '/grand-tour-tycoon/', icon: '🏨', kind: 'board', min: 2, max: 8, line: 'Buy property and bankrupt your friends' },
     { key: 'ludo', name: 'Ludo', path: '/ludo/', icon: '🏁', kind: 'board', min: 2, max: 4, line: 'Roll a 6, race your tokens home' },
     { key: 'dominoes', name: 'Dominoes', path: '/dominoes/', icon: '🎴', kind: 'board', min: 2, max: 4, line: 'Match the ends, play out your tiles' },
@@ -37,7 +37,7 @@
     { key: 'cluecards', name: 'Clue Cards', path: '/clue-cards/', icon: '💡', kind: 'word', min: 2, max: 10, line: 'Write a clue, guess whose word it is' },
     { key: 'draw', name: 'Draw & Guess', path: '/draw-guess/', icon: '🎨', kind: 'party', min: 2, max: 10, line: 'Draw it, everyone races to guess' },
     { key: 'eights', name: 'Crazy Eights', path: '/crazy-eights/', icon: '8️⃣', kind: 'cards', min: 2, max: 6, line: 'Match the suit or number' },
-    { key: 'mafia', name: 'Mafia', path: '/mafia/', icon: '🌙', kind: 'social', min: 5, max: 15, line: 'Find the mafia before night falls' },
+    { key: 'mafia', name: 'Mafia', path: '/mafia/', icon: '🌙', kind: 'social', min: 4, max: 16, line: 'Find the mafia before night falls' },
     { key: 'backgammon', name: 'Backgammon', path: '/backgammon/', icon: '🏛️', kind: 'board', min: 1, max: 2, line: 'Race your checkers home' },
     { key: 'words', name: 'Word Guess', path: '/word-guess/', icon: '🟩', kind: 'word', min: 1, max: 10, line: 'Daily word puzzle, English and Arabic' },
     { key: 'fake', name: 'Fake Answers', path: '/fake-answers/', icon: '🤥', kind: 'quiz', min: 2, max: 8, line: 'Write a believable fake answer' },
@@ -169,7 +169,7 @@
         '<div class="gne-row"><button type="button" class="gne-btn main" data-act="send">Send rating</button></div></div>' +
         '<label class="gne-never"><input type="checkbox" id="gneNever"> Don\'t ask me to rate games</label>' : '') +
       '<p class="gne-thanks" hidden role="status">Your rating is on its way to the creator. 💜</p>' +
-      '<h3 class="gne-h3">Play next</h3><div class="gne-tiles">' + tiles + '</div>' +
+      '<h3 class="gne-h3">Play next</h3>' + (/^#[A-Za-z]{4}$/.test(location.hash) ? '<p class="gne-sub">Opening another game takes only you there. Your friends stay in this room.</p>' : '') + '<div class="gne-tiles">' + tiles + '</div>' +
       '<div class="gne-foot"><button type="button" class="gne-btn" data-act="share">Share</button><a class="gne-btn" href="/">All games</a><button type="button" class="gne-btn" data-act="close">Close</button></div>' +
       '</div>';
   }
@@ -196,11 +196,11 @@
     if (first) first.focus({ preventScroll: true });
   }
 
-  function close() {
+  function close(quiet) {
     if (!wrap || wrap.hidden) return;
     var s = st(), nv = wrap.querySelector('#gneNever');
     if (nv && nv.checked) s.never = 1;
-    if (canRate && !sent) s.skip[here.key] = Date.now();
+    if (canRate && !sent && quiet !== true) s.skip[here.key] = Date.now();
     lsSet('gn-end', s);
     wrap.hidden = true; wrap.innerHTML = '';
     try { if (opener && opener.focus) opener.focus({ preventScroll: true }); } catch (e) { /* element gone */ }
@@ -270,7 +270,12 @@
   function over() {
     markPlayed();
     clearTimeout(pend);
-    pend = setTimeout(function () { if (prev === true) show(false); }, DELAY);   /* still finished? (not if they already hit Play again) */
+    pend = setTimeout(function ready() {
+      if (prev !== true) return;                       /* they already hit Play again */
+      var m = document.getElementById('modal');
+      if (m && !m.hidden) { pend = setTimeout(ready, 700); return; }   /* reading the final scores: wait until that is closed */
+      show(false);
+    }, DELAY);
   }
   /* each game calls GNE.seen(V) at the top of its render(). Only a game seen in progress and then
      finished counts, so reopening a saved finished game never triggers the card. */
@@ -281,7 +286,7 @@
       if (!v) { prev = null; clearTimeout(pend); return; }
       var o = isOver(v);
       if (o && prev === false) over();
-      if (!o) clearTimeout(pend);
+      if (!o) { clearTimeout(pend); if (prev === true && wrap && !wrap.hidden) close(true); }   /* the next game started: never cover it */
       prev = o;
     } catch (e) { /* never break the game */ }
   }
