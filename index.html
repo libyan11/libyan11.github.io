@@ -2,1291 +2,455 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<script>if("serviceWorker"in navigator&&location.protocol==="https:")addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})</script>
+<script>if("serviceWorker"in navigator&&location.protocol==="https:"&&location.host==="libyan11.github.io")addEventListener("load",function(){navigator.serviceWorker.register("/sw.js").catch(function(){})})</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Game Night</title>
 <meta name="description" content="Free party and card games to play with friends on your phones: Spade & Speak, President & Peasant, Grand Tour Tycoon, Ludo, Dominoes, Liar's Dice, Four in a Row, Checkers, Dots and Boxes, Mancala, Imposter, Closest Guess, Match the Crowd, Wall Race, Sea Battle, Reversi, Gomoku, Hex, Survey Showdown, Dial It In, Code Breaker, Memory Match, Trivia, the Letter Game, Clue Cards, Draw & Guess, Crazy Eights, Mafia, Backgammon, Word Guess, Fake Answers, Word Bomb, Spy Teams, Bluff and Match the Crowd. No accounts, no downloads.">
 <meta property="og:title" content="Game Night">
 <meta property="og:description" content="Pick a game and play with friends on your phones. No accounts, no downloads.">
 <meta property="og:type" content="website">
-<meta name="theme-color" content="#14121F">
-<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#241335">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='6' y='6' width='52' height='52' rx='14' fill='%23F2B33D'/%3E%3Ccircle cx='22' cy='22' r='5' fill='%2314121F'/%3E%3Ccircle cx='42' cy='42' r='5' fill='%2314121F'/%3E%3Ccircle cx='32' cy='32' r='5' fill='%2314121F'/%3E%3C/svg%3E">
-<!-- warm up the font host every game uses, so the game opens faster after a tap (games no longer load anything from unpkg) -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<!-- layout: Cards (a), Grid (b) or List (c). ?look=b tries one; the choice is remembered on this phone. Set before paint so nothing jumps. -->
-<script>(function(){var d='a',l=(location.search.match(/[?&]look=([abc])/)||[])[1];try{if(l)localStorage.setItem('hub-look',l);else l=localStorage.getItem('hub-look')}catch(e){}if(!/^[abc]$/.test(l||''))l=d;document.documentElement.className='look-'+l})()</script>
+<!-- Welcome screen first, the games behind it. No images, web fonts or libraries: everything is in this file. -->
 <style>
-/* Layout: one column of big game cards, each in its own game's colours. No web fonts, no images, no scripts loaded from elsewhere, so it paints at once. */
-:root {
-  --bg: #14121F; --bg-2: #1E1B2E; --ink: #F4F2FA; --muted: #A9A4C2; --line: rgba(255,255,255,.12);
-  --gold: #F2B33D;
-  color-scheme: dark;
-}
-* { box-sizing: border-box; }
-html, body { margin: 0; }
-/* the glow sits on its own fixed layer: a "fixed" body background repaints on every scroll frame on phones */
-body::before { content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none; background: radial-gradient(120% 60% at 50% 0%, #2A2442 0%, var(--bg) 60%); }
-body {
-  min-height: 100vh; min-height: 100dvh;
-  background: var(--bg);
-  color: var(--ink);
-  font: 16px/1.45 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
-}
-main { max-width: 560px; margin: 0 auto; }
-header { text-align: center; padding: 28px 0 22px; }
-.logo { display: inline-flex; align-items: center; gap: 10px; font-weight: 900; font-size: 2rem; letter-spacing: -.02em; margin: 0; }
-.logo svg { width: 40px; height: 40px; flex: none; }
-header p { margin: 6px 0 0; color: var(--muted); }
-.games { display: grid; gap: 14px; }
-.game {
-  --c1: #333; --c2: #222; --fg: #fff; --chip: rgba(255,255,255,.16);
-  position: relative; display: grid; grid-template-columns: 64px 1fr; gap: 14px; align-items: center;
-  padding: 18px; border-radius: 20px; color: var(--fg); text-decoration: none;
-  background: linear-gradient(135deg, var(--c1), var(--c2));
-  box-shadow: 0 10px 30px -12px rgba(0,0,0,.7), inset 0 1px 0 rgba(255,255,255,.12);
-  transition: transform .15s ease, box-shadow .15s ease;
-  -webkit-tap-highlight-color: transparent;
-}
-.game:hover { transform: translateY(-2px); box-shadow: 0 16px 34px -12px rgba(0,0,0,.8), inset 0 1px 0 rgba(255,255,255,.14); }
-.game:active { transform: scale(.985); }
-.game:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
-.game .emblem { width: 64px; height: 64px; border-radius: 16px; background: rgba(255,255,255,.14); display: grid; place-items: center; }
-.game .emblem svg { width: 40px; height: 40px; }
-.game h2 { margin: 0; font-size: 1.3rem; line-height: 1.2; font-weight: 800; }
-.game p { margin: 3px 0 8px; font-size: .95rem; opacity: .88; }
-.chips { display: flex; flex-wrap: wrap; gap: 6px; }
-.chips span { background: var(--chip); border-radius: 999px; padding: 2px 10px; font-size: .78rem; font-weight: 600; }
-.game .go { position: absolute; top: 16px; right: 16px; font-weight: 800; font-size: 1.3rem; opacity: .7; }
-.spade { --c1: #6A4BEA; --c2: #3E28A6; }
-.president { --c1: #1C5C50; --c2: #0A2925; }
-.president .chips span { background: rgba(232,196,104,.22); }
-.tycoon { --c1: #2D50B5; --c2: #172C6B; }
-.ludo { --c1: #C2373C; --c2: #6E1C2A; }
-.dominoes { --c1: #7A5236; --c2: #3A2416; }
-.dominoes .chips span { background: rgba(63,193,176,.25); }
-.liars { --c1: #1F5560; --c2: #0E262B; }
-.liars .chips span { background: rgba(255,90,95,.28); }
-.four { --c1: #2D5BD8; --c2: #172A6E; }
-.checkers { --c1: #8A5A3B; --c2: #3A2416; }
-.dots { --c1: #5B4A86; --c2: #2A2140; }
-.mancala { --c1: #9A6236; --c2: #4A2A13; }
-.imposter { --c1: #C23A5B; --c2: #3B1530; }
-.closest { --c1: #D9780F; --c2: #12244A; }
-.crowd { --c1: #0E8A93; --c2: #0B2B33; }
-.wallrace { --c1: #3E7A5F; --c2: #14201C; }
-.seabattle { --c1: #14587C; --c2: #07202E; }
-.reversi { --c1: #2C7A4B; --c2: #10261C; }
-.gomoku { --c1: #A57A3C; --c2: #2A1D12; }
-.hex { --c1: #3E6EB4; --c2: #141A2B; }
-.survey { --c1: #7A3DB8; --c2: #2A1049; }
-.dial { --c1: #E0674A; --c2: #0F1F2E; }
-.oneword { --c1: #D9962B; --c2: #2A1418; }
-.dama { --c1: #A9773F; --c2: #2B1D12; }
-.sketch { --c1: #B04FB5; --c2: #2E1A2F; }
-.hand { --c1: #2E8B57; --c2: #0F2B22; }
-.codebreaker { --c1: #1E8A55; --c2: #1A1D24; }
-.memory { --c1: #D9487A; --c2: #3A2266; }
-.trivia { --c1: #6B3FD6; --c2: #1B1240; }
-.letters { --c1: #1E7A5E; --c2: #10302A; }
-.cluecards { --c1: #C9603A; --c2: #2A1620; }
-.draw { --c1: #2F80ED; --c2: #102542; }
-.eights { --c1: #1F7A5C; --c2: #0E3B2E; }
-.mafia { --c1: #6B2333; --c2: #14101C; }
-.backgammon { --c1: #8A5A34; --c2: #2B1A10; }
-.words { --c1: #2E8C64; --c2: #121826; }
-.fake { --c1: #C2367A; --c2: #1C0F33; }
-.bomb { --c1: #D9771E; --c2: #1A1410; }
-.spyteams { --c1: #B8323A; --c2: #1F3F7A; }
-.bluff { --c1: #8E2440; --c2: #22080F; }
-.defuse { --c1: #5E6A41; --c2: #1E2316; }
-
-/* the wheel for when nobody can decide */
-/* Game Night: a playlist of games in one room */
-.night-open { display: flex; align-items: center; gap: 14px; width: 100%; margin: 0 0 12px; padding: 16px 18px; border-radius: 20px; border: 0; background: linear-gradient(135deg, #F2B33D, #C2373C); color: #1B1008; font: inherit; text-align: left; cursor: pointer; box-shadow: 0 10px 30px -12px rgba(0,0,0,.7); }
-.night-open svg { width: 44px; height: 44px; flex: none; }
-.night-open b { display: block; font-size: 1.2rem; }
-.night-open span { font-size: .92rem; font-weight: 600; opacity: .85; }
-.night-open:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
-.night-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; width: 100%; }
-.night-tabs button { padding: 10px; border-radius: 12px; border: 1px solid var(--line); background: transparent; color: var(--muted); font: inherit; font-weight: 800; cursor: pointer; }
-.night-tabs button[aria-selected="true"] { border-color: var(--gold); color: var(--ink); background: rgba(242,179,61,.1); }
-.night-pane { width: 100%; display: flex; flex-direction: column; gap: 10px; text-align: left; }
-.night-pane[hidden] { display: none; }
-.night-input { width: 100%; font: inherit; font-size: 16px; padding: 11px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
-.night-code { text-transform: uppercase; letter-spacing: .3em; font-weight: 800; }
-.night-label { font-size: 11px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin: 4px 0 0; }
-.night-games { display: flex; flex-direction: column; gap: 5px; }
-.night-row { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 8px; padding: 6px 6px 6px 12px; border-radius: 12px; background: rgba(0,0,0,.25); border: 1px solid var(--line); }
-.night-row.on { border-color: var(--gold); }
-.night-row .nm { font-weight: 700; font-size: .95rem; }
-.night-row .nm small { display: block; color: var(--muted); font-weight: 600; font-size: .78rem; }
-.night-step { display: flex; align-items: center; gap: 4px; }
-.night-step button { width: 34px; height: 34px; border-radius: 9px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); font: inherit; font-size: 1.1rem; font-weight: 800; cursor: pointer; }
-.night-step output { min-width: 60px; text-align: center; font-weight: 800; font-size: .85rem; }
-.night-order { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
-.night-order li { display: flex; align-items: center; gap: 6px; padding: 6px 8px 6px 12px; border-radius: 10px; background: rgba(242,179,61,.08); border: 1px solid rgba(242,179,61,.35); font-weight: 700; font-size: .92rem; }
-.night-order li span { flex: 1; }
-.night-order button { width: 30px; height: 30px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); cursor: pointer; font: inherit; }
-.night-presets { display: flex; gap: 6px; flex-wrap: wrap; }
-.night-presets button { padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--ink); font: inherit; font-size: .85rem; font-weight: 700; cursor: pointer; }
-.night-msg { min-height: 1.3em; font-size: .9rem; color: var(--muted); margin: 0; }
-.night-msg.err { color: #FF9A9A; }
-.spin-open { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; margin: 0 0 16px; padding: 14px 16px; border-radius: 18px; border: 2px dashed rgba(242,179,61,.6); background: rgba(242,179,61,.08); color: var(--ink); font: inherit; font-weight: 800; font-size: 1.05rem; cursor: pointer; }
-.spin-open svg { width: 28px; height: 28px; flex: none; }
-.spin-open:hover { background: rgba(242,179,61,.14); }
-.spin-open:focus-visible, .wheel-box button:focus-visible, .wheel-box select:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
-.wheel-modal { position: fixed; inset: 0; z-index: 10; background: rgba(8,6,16,.82); display: grid; place-items: center; padding: max(14px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left)); }
-.wheel-modal[hidden] { display: none; }
-.wheel-box { width: min(100%, 440px); max-height: 100%; overflow-y: auto; background: var(--bg-2); border: 1px solid var(--line); border-radius: 22px; padding: 18px; display: flex; flex-direction: column; gap: 12px; align-items: center; text-align: center; box-shadow: 0 20px 50px rgba(0,0,0,.6); }
-.wheel-box h2 { margin: 0; font-size: 1.4rem; }
-.wheel-top { display: flex; align-items: center; justify-content: space-between; width: 100%; gap: 10px; }
-.wheel-top select { font: inherit; font-size: 15px; background: var(--bg); color: var(--ink); border: 1px solid var(--line); border-radius: 10px; padding: 7px 10px; }
-.wheel-wrap { position: relative; width: min(100%, 330px); aspect-ratio: 1; }
-.wheel-wrap svg.wheel { width: 100%; height: 100%; transition: transform 4.2s cubic-bezier(.12,.75,.12,1); will-change: transform; }
-.wheel-wrap .pointer { position: absolute; top: -6px; left: 50%; width: 30px; height: 34px; margin-left: -15px; z-index: 2; filter: drop-shadow(0 2px 3px rgba(0,0,0,.6)); }
-.wheel-wrap .hub { position: absolute; inset: 41%; border-radius: 50%; background: var(--bg); border: 4px solid var(--gold); display: grid; place-items: center; font-weight: 900; font-size: .8rem; color: var(--gold); }
-.wheel-result { min-height: 3.2em; font-size: 1.05rem; }
-.wheel-result b { display: block; font-size: 1.6rem; color: var(--gold); line-height: 1.2; }
-.wheel-actions { display: flex; gap: 8px; flex-wrap: wrap; width: 100%; }
-.wheel-actions > * { flex: 1; min-width: 100px; padding: 12px 10px; border-radius: 12px; border: 1px solid var(--line); background: rgba(255,255,255,.06); color: var(--ink); font: inherit; font-weight: 800; cursor: pointer; text-decoration: none; text-align: center; }
-.wheel-actions .go-play { background: var(--gold); color: #241800; border-color: var(--gold); }
-.wheel-actions [disabled] { opacity: .4; cursor: not-allowed; }
-.wheel-skipped { font-size: .85rem; color: var(--muted); margin: 0; }
-.wheel-skipped button { background: none; border: 0; color: var(--ink); text-decoration: underline; font: inherit; cursor: pointer; padding: 0; }
-.wheel-close { background: none; border: 1px solid var(--line); color: var(--ink); border-radius: 999px; padding: 6px 14px; font: inherit; font-weight: 700; cursor: pointer; }
-@media (prefers-reduced-motion: reduce) { .wheel-wrap svg.wheel { transition-duration: .01s; } }
-/* the game an old link came from */
-.game.came { outline: 3px solid var(--gold); outline-offset: 3px; }
-.came-note { display: none; margin: 0 0 14px; padding: 12px 14px; border-radius: 14px; background: var(--bg-2); border: 1px solid var(--line); font-size: .95rem; }
-.came-note.on { display: block; }
-.came-note a { color: var(--gold); font-weight: 700; }
-.extra { margin-top: 10px; text-align: center; font-size: .9rem; color: var(--muted); }
-.extra a { color: var(--ink); }
-footer { margin-top: 28px; text-align: center; color: var(--muted); font-size: .85rem; }
-@media (prefers-reduced-motion: reduce) { .game { transition: none; } .game:hover { transform: none; } }
-
-/* ---- finding games: Continue row, search, filters, Played lately, three layouts. All built from the cards below, no extra downloads. ---- */
-.game[hidden], .shelf[hidden], .quick[hidden], .recent[hidden], .resume[hidden], .nores[hidden] { display: none !important; }
-.game > div { min-width: 0; }
-.label { margin: 0 0 6px; font-size: 11px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
-/* pick up where you left off */
-.resume { margin: 0 0 14px; }
-.resume-list { display: grid; gap: 8px; }
-.resume-item { position: relative; border-radius: 18px; background: linear-gradient(135deg, var(--c1, #333), var(--c2, #222)); box-shadow: 0 0 0 2px var(--gold), 0 10px 24px -14px rgba(0,0,0,.8); }
-.resume-item a { display: grid; grid-template-columns: 44px 1fr auto; align-items: center; gap: 12px; padding: 10px 48px 10px 10px; color: #fff; text-decoration: none; border-radius: 18px; -webkit-tap-highlight-color: transparent; }
-.resume-item a:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
-.resume-item .em { width: 44px; height: 44px; border-radius: 12px; background: rgba(255,255,255,.16); display: grid; place-items: center; }
-.resume-item .em svg { width: 28px; height: 28px; }
-.resume-item b { display: block; font-size: 1.02rem; line-height: 1.2; }
-.resume-item small { display: block; font-size: .84rem; opacity: .85; font-weight: 600; }
-.resume-item .cta { background: var(--gold); color: #241800; font-weight: 800; font-size: .85rem; padding: 7px 12px; border-radius: 999px; white-space: nowrap; }
-.resume-x { position: absolute; top: 50%; right: 6px; margin-top: -18px; width: 36px; height: 36px; border: 0; border-radius: 10px; background: transparent; color: #fff; opacity: .7; font: inherit; font-size: 1.25rem; cursor: pointer; }
-.resume-x:hover { opacity: 1; background: rgba(0,0,0,.2); }
-/* search bar + filters, stays at the top while you scroll */
-.finder { position: sticky; top: 0; z-index: 5; margin: 0 -16px 14px; padding: max(10px, env(safe-area-inset-top)) 16px 10px; background: var(--bg); border-bottom: 1px solid var(--line); }
-.search { display: flex; gap: 8px; }
-.search .box { position: relative; flex: 1; min-width: 0; }
-.search input { width: 100%; height: 46px; padding: 0 42px 0 40px; border-radius: 14px; border: 1px solid var(--line); background: var(--bg-2); color: var(--ink); font: inherit; font-size: 16px; -webkit-appearance: none; appearance: none; }
-.search input::placeholder { color: var(--muted); opacity: 1; }
-.search input::-webkit-search-cancel-button { -webkit-appearance: none; display: none; }
-.search input:focus, .search select:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 3px rgba(242,179,61,.25); }
-.search .mag { position: absolute; left: 13px; top: 50%; width: 18px; height: 18px; margin-top: -9px; color: var(--muted); pointer-events: none; }
-.search .clear { position: absolute; right: 5px; top: 50%; margin-top: -18px; width: 36px; height: 36px; border: 0; border-radius: 10px; background: transparent; color: var(--muted); font: inherit; font-size: 1.3rem; cursor: pointer; }
-.search .clear:hover { color: var(--ink); }
-.search select { flex: none; width: 118px; height: 46px; padding: 0 8px; border-radius: 14px; border: 1px solid var(--line); background: var(--bg-2); color: var(--ink); font: inherit; font-size: 15px; font-weight: 700; }
-.kinds { display: flex; gap: 6px; overflow-x: auto; margin: 8px -16px 0; padding: 0 16px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
-.kinds::-webkit-scrollbar { display: none; }
-.kinds button { flex: none; height: 34px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--ink); font: inherit; font-size: .9rem; font-weight: 700; cursor: pointer; white-space: nowrap; }
-.kinds button[aria-pressed="true"] { background: var(--gold); border-color: var(--gold); color: #241800; }
-.kinds button:focus-visible, .views button:focus-visible, .recent-row a:focus-visible, .nores button:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
-/* Game Night + wheel */
-.quick { margin-bottom: 4px; }
-/* played lately */
-.recent { margin: 0 0 14px; }
-.recent-row { display: flex; gap: 8px; overflow-x: auto; margin: 0 -16px; padding: 0 16px 2px; scrollbar-width: none; }
-.recent-row::-webkit-scrollbar { display: none; }
-.recent-row a { --c1: #444; --c2: #222; flex: none; display: flex; align-items: center; gap: 8px; height: 42px; padding: 0 14px 0 5px; border-radius: 999px; background: var(--bg-2); border: 1px solid var(--line); color: var(--ink); text-decoration: none; font-weight: 700; font-size: .9rem; white-space: nowrap; }
-.recent-row .dot { width: 32px; height: 32px; border-radius: 50%; background: linear-gradient(135deg, var(--c1), var(--c2)); display: grid; place-items: center; }
-.recent-row .dot svg { width: 20px; height: 20px; }
-/* count + layout switch */
-.listbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 10px; color: var(--muted); font-size: .88rem; font-weight: 600; }
-.views { display: inline-flex; border: 1px solid var(--line); border-radius: 11px; overflow: hidden; flex: none; }
-.views button { width: 40px; height: 34px; border: 0; background: transparent; color: var(--muted); cursor: pointer; display: grid; place-items: center; }
-.views button + button { border-left: 1px solid var(--line); }
-.views button[aria-pressed="true"] { background: rgba(242,179,61,.16); color: var(--gold); }
-.views svg { width: 18px; height: 18px; }
-.nores { margin: 6px 0 0; padding: 26px 16px; text-align: center; color: var(--muted); border: 1px dashed var(--line); border-radius: 18px; }
-.nores p { margin: 0 0 12px; }
-.nores .sugg { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-bottom: 12px; }
-.nores .sugg a { padding: 8px 14px; border-radius: 999px; background: var(--bg-2); border: 1px solid var(--line); color: var(--ink); text-decoration: none; font-weight: 700; }
-.nores button { padding: 10px 18px; border-radius: 12px; border: 0; background: var(--gold); color: #241800; font: inherit; font-weight: 800; cursor: pointer; }
-/* category headings (Grid and List) */
-.shelf-h { display: flex; align-items: baseline; justify-content: space-between; margin: 20px 2px 10px; font-size: .8rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--gold); }
-.shelf-h small { color: var(--muted); letter-spacing: 0; text-transform: none; font-size: .8rem; font-weight: 600; }
-.shelf:first-child .shelf-h { margin-top: 4px; }
-
-/* Grid and List keep the header short so games show sooner */
-.look-b header, .look-c header { padding: 14px 0 14px; }
-.look-b .logo, .look-c .logo { font-size: 1.6rem; }
-.look-b .logo svg, .look-c .logo svg { width: 32px; height: 32px; }
-.look-b header p, .look-c header p { font-size: .9rem; margin-top: 2px; }
-
-/* Look B: compact grid, two or three tiles across, grouped by kind */
-.look-b .games, .look-c .games { gap: 0; }
-.look-b .shelf-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-@media (min-width: 500px) { .look-b .shelf-list { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-.look-b .game { grid-template-columns: 1fr; align-content: start; justify-items: start; gap: 10px; padding: 14px; border-radius: 18px; }
-.look-b .game .emblem { width: 50px; height: 50px; border-radius: 14px; }
-.look-b .game .emblem svg { width: 32px; height: 32px; }
-.look-b .game h2 { font-size: 1.04rem; line-height: 1.2; }
-.look-b .game p, .look-b .game .go { display: none; }
-.look-b .game .chips { margin-top: 6px; }
-.look-b .game .chips span { font-size: .74rem; }
-.look-b .game .chips span:not(:first-child) { display: none; }
-.look-b .quick, .look-c .quick { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
-.look-b .night-open, .look-c .night-open, .look-b .spin-open, .look-c .spin-open { margin: 0; height: 100%; min-height: 64px; padding: 10px 12px; gap: 10px; border-radius: 16px; font-size: .95rem; line-height: 1.2; }
-.look-b .night-open span, .look-c .night-open span { display: none; }
-.look-b .night-open b, .look-c .night-open b { font-size: 1rem; }
-.look-b .night-open svg, .look-c .night-open svg { width: 34px; height: 34px; }
-.look-b .spin-open, .look-c .spin-open { justify-content: flex-start; text-align: left; }
-
-/* Look C: slim list, one line per game, grouped by kind */
-.look-c .shelf-list { display: grid; gap: 6px; }
-.look-c .game { grid-template-columns: 48px 1fr; gap: 12px; padding: 9px 36px 9px 9px; border-radius: 15px; background: var(--bg-2); border: 1px solid var(--line); box-shadow: none; }
-.look-c .game:hover { transform: none; border-color: rgba(255,255,255,.28); box-shadow: none; }
-.look-c .game .emblem { width: 48px; height: 48px; border-radius: 13px; background: linear-gradient(135deg, var(--c1), var(--c2)); }
-.look-c .game .emblem svg { width: 30px; height: 30px; }
-.look-c .game h2 { font-size: 1rem; }
-.look-c .game p { margin: 1px 0 0; font-size: .84rem; color: var(--muted); opacity: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.look-c .game .chips { margin-top: 5px; }
-.look-c .game .chips span { background: rgba(255,255,255,.08) !important; color: var(--muted); font-size: .72rem; }
-.look-c .game .chips span:nth-child(n+3) { display: none; }
-.look-c .game .go { top: 50%; right: 14px; margin-top: -.8em; color: var(--muted); }
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;min-height:100vh;min-height:100dvh;-webkit-tap-highlight-color:transparent;overflow-x:clip}
+[hidden]{display:none!important}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer;touch-action:manipulation}a{color:inherit}
+:focus-visible{outline:3px solid var(--focus,var(--acc));outline-offset:2px}
+h1,h2,h3,p{margin:0}h1,h2,h3,b{font-weight:800}h1{line-height:1.05;letter-spacing:-.025em}
+main{max-width:560px;margin:0 auto;padding:0 max(18px,env(safe-area-inset-right)) max(20px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left))}
+.em{display:grid;place-items:center;flex:none;border-radius:14px}.em svg{width:62%;height:62%}
+.back small,.cont small,.back b,.cont b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}.came{padding:12px 16px;background:var(--acc);color:var(--on);font-weight:600;text-align:center}
+.sheet{position:fixed;inset:0;z-index:20;background:rgba(10,6,20,.62);display:grid;align-items:end;justify-items:center;overflow:hidden}
+.in{width:100%;max-width:520px;max-height:92vh;max-height:92dvh;overflow-y:auto;overscroll-behavior:contain;background:var(--card);color:var(--card-ink,var(--ink));border-radius:24px 24px 0 0;padding:18px 18px max(18px,env(safe-area-inset-bottom));display:grid;gap:12px;align-content:start;animation:up .22s ease-out}
+.in>div{display:grid;gap:12px}.in .top{display:flex;justify-content:space-between;align-items:center}.top h2{font-size:1.5rem}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+.in button,.in input{min-height:46px;border-radius:14px;border:1.5px solid var(--line);background:transparent;padding:0 14px;font-weight:700}
+.in input{width:100%;font-size:17px}.in label{font-weight:700;margin-bottom:-6px}
+.in input.code{text-transform:uppercase;letter-spacing:.35em;font-size:28px;font-weight:800;text-align:center;min-height:64px}
+.in .go,.tabs [aria-selected=true]{background:var(--acc);color:var(--on);border-color:var(--acc)}.in .go:disabled{opacity:.4}
+.msg{color:var(--muted)}.msg:empty{display:none}.bad{color:var(--bad,#ff9a9a);font-weight:700}
+.in>.jg{grid-template-columns:1fr 1fr;gap:8px}.jg button{display:flex;align-items:center;gap:9px;padding:5px 8px 5px 5px;text-align:left;font-size:.92rem;line-height:1.15}.jg [data-j=night]{grid-column:1/-1;justify-content:center}
+.jg i{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;flex:none}.jg svg{width:24px;height:24px}
+.in>.tabs,.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#nightOrder{list-style:none;margin:0;padding:0;display:grid;gap:6px}#nightOrder li,.nrow{display:flex;align-items:center;gap:6px;min-height:50px;border-bottom:1.5px solid var(--line)}
+#nightOrder span,.nrow span{flex:1;font-weight:700}.nrow small{display:block;font-weight:500;color:var(--muted)}.nrow button,li button{width:44px;padding:0}.nrow output{width:66px;text-align:center;font-size:.9rem}.nrow.on output{font-weight:800}#nightGames{gap:0}
+@media(min-width:560px){.sheet{align-items:center}.in{border-radius:24px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+:root{--bg:#241335;--ink:#FFF6E9;--muted:#C9B6D6;--card:#33204A;--line:rgba(255,246,233,.18);--acc:#FFC247;--on:#2A1500;color-scheme:dark}
+#home{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;justify-content:flex-end}
+.scene{position:relative;flex:1;min-height:210px;margin:0 -18px;display:grid;align-items:end;justify-items:center}
+.scene>svg{width:100%;max-width:560px;height:100%;max-height:430px;position:absolute;bottom:0}
+#die{position:relative;margin-bottom:62px;width:104px;height:112px;border:0;background:none;padding:0}
+#die svg{width:100%;height:100%;display:block}#die:active svg{transform:scale(.94)}
+.hop svg{animation:hop .62s cubic-bezier(.3,.7,.4,1)}
+@keyframes hop{40%{transform:translateY(-90px) rotate(190deg)}80%{transform:translateY(0) rotate(360deg)}90%{transform:translateY(-10px) rotate(360deg)}}
+#home h1{font-size:clamp(40px,13vw,56px);text-align:center;margin-top:12px}
+.tag{text-align:center;color:var(--muted);margin:6px 0 16px}
+.big{display:flex;align-items:center;justify-content:center;width:100%;min-height:58px;border-radius:18px;border:2px solid transparent;background:var(--acc);color:var(--on);font-weight:800;font-size:1.15rem;text-decoration:none;margin-top:10px}
+.alt{background:none;color:var(--ink);border-color:var(--line)}
+.low{display:flex;justify-content:center;margin-top:6px}.low button,.link{min-height:46px;border:0;background:none;font-weight:700;padding:0 12px;text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--acc);text-decoration-thickness:2px}
+.back{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:18px;padding:8px 6px 8px 8px;margin-bottom:4px}.back a{display:flex;align-items:center;gap:12px;flex:1;text-decoration:none}.back .em{width:48px;height:48px}.back small{display:block;color:var(--muted)}.back span+span{flex:1}.back small{font-size:.9rem}.back u{flex:none;width:40px;height:40px;display:grid;place-items:center;background:var(--acc);color:var(--on);border-radius:99px;font-size:1.5rem;line-height:1;padding-bottom:3px;font-weight:800;text-decoration:none}.x{width:44px;height:44px;border:0;background:none;font-size:1.3rem;color:var(--muted)}
+.hd{display:flex;align-items:center;gap:6px;padding:max(12px,env(safe-area-inset-top)) 0 10px;position:sticky;top:0;background:var(--bg);z-index:3}.hd a{width:46px;height:46px;display:grid;place-items:center;text-decoration:none;font-size:1.7rem;margin-left:-12px}.hd h2{font-size:1.4rem;flex:1;line-height:1.1}
+.hd select{height:44px;width:104px;flex:none;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);padding:0 8px;font-weight:700}
+#q{width:100%;height:50px;border-radius:16px;border:0;background:var(--card);padding:0 16px;font-size:16px;margin-bottom:14px}#q::placeholder{color:var(--muted)}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}.tiles a{--k:#E4572E;background:var(--k);color:#fff;border-radius:22px;padding:14px;min-height:122px;text-decoration:none;display:flex;flex-direction:column;justify-content:space-between}.tiles a:first-child{grid-column:1/-1}.tiles a:active{transform:scale(.98)}
+.tiles svg{width:46px;height:46px}.tiles b{font-size:1.2rem;line-height:1.1;display:block}.tiles small{font-weight:600}
+.lt{margin:22px 0 10px;font-size:1.05rem}.late{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.late a{text-decoration:none;text-align:center;font-weight:700;font-size:.86rem;line-height:1.2}.late .em{width:58px;height:58px;margin:0 auto 6px}
+.row{content-visibility:auto;contain-intrinsic-size:auto 76px;display:flex;align-items:center;gap:14px;padding:10px 0;text-decoration:none;border-bottom:1.5px solid var(--line)}.row .em{width:54px;height:54px}.row b{display:block;font-size:1.08rem;line-height:1.2}.row small{color:var(--muted);font-size:.9rem;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.row span:nth-child(2){flex:1}.pl{font-weight:700;color:var(--muted);font-size:.9rem;white-space:nowrap}
+.none{padding:20px 0;color:var(--muted)}.foot{color:var(--muted);font-size:.9rem;padding-top:22px}
+#pickSheet .in{text-align:center;justify-items:center}#pickSheet .em{width:96px;height:96px;border-radius:26px}#pickSheet h2{font-size:1.9rem;line-height:1.1}#pickSheet .big,#pickSheet .link{margin:0;border:0}
+@media(max-height:620px){.scene{min-height:170px}#die{margin-bottom:44px;width:84px;height:90px}.tag{margin-bottom:8px}}
 </style>
 </head>
 <body>
-<main>
-  <header>
-    <h1 class="logo">
-      <svg viewBox="0 0 64 64" aria-hidden="true"><rect x="6" y="6" width="52" height="52" rx="14" fill="#F2B33D"/><circle cx="22" cy="22" r="5" fill="#14121F"/><circle cx="32" cy="32" r="5" fill="#14121F"/><circle cx="42" cy="42" r="5" fill="#14121F"/></svg>
-      Game Night
-    </h1>
-    <p>Pick a game. Everyone plays on their own phone. No accounts, no downloads.</p>
-  </header>
-
-  <p class="came-note" id="cameNote" role="status"></p>
-
-  <section class="resume" id="resume" aria-labelledby="resumeH" hidden>
-    <p class="label" id="resumeH">Pick up where you left off</p>
-    <div class="resume-list" id="resumeList"></div>
-  </section>
-
-  <div class="finder" id="finder" role="search">
-    <div class="search">
-      <label class="box">
-        <svg class="mag" viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M13 13l5 5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
-        <input id="q" type="search" placeholder="Search games" aria-label="Search games by name or kind" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
-        <button class="clear" id="qClear" type="button" aria-label="Clear search" hidden>×</button>
-      </label>
-      <select id="who" aria-label="How many players">
-        <option value="0">Players</option><option value="1">Just me</option><option value="2">2 players</option><option value="3">3 players</option><option value="4">4 players</option><option value="5">5 players</option><option value="6">6 players</option><option value="7">7 players</option><option value="8">8 players</option><option value="9">9+ players</option>
-      </select>
-    </div>
-    <div class="kinds" id="kinds" role="group" aria-label="Kind of game">
-      <button type="button" data-kind="all" aria-pressed="true">All</button>
-      <button type="button" data-kind="party" aria-pressed="false">Party</button>
-      <button type="button" data-kind="cards" aria-pressed="false">Cards &amp; dice</button>
-      <button type="button" data-kind="board" aria-pressed="false">Board</button>
-      <button type="button" data-kind="quiz" aria-pressed="false">Quiz &amp; words</button>
-      <button type="button" data-kind="puzzle" aria-pressed="false">Puzzles</button>
-    </div>
+<p class="came" id="came" hidden></p>
+<main id="home">
+  <div class="scene">
+    <svg viewBox="0 0 390 330" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <path d="M195-200V40" stroke="#120818" stroke-width="4"/><path d="M144 82c0-28 22-46 51-46s51 18 51 46z" fill="#FFC247"/><path d="M195 36c29 0 51 18 51 46h-24c0-22-8-38-27-46z" fill="#DE931B"/><ellipse cx="195" cy="82" rx="51" ry="8" fill="#FFF3D0"/>
+      <path d="M147 85L6 268h378L243 85z" fill="#FFE3A3" opacity=".13"/>
+      <ellipse cx="195" cy="284" rx="186" ry="56" fill="#74201A"/><ellipse cx="195" cy="270" rx="186" ry="56" fill="#C8452C"/><ellipse cx="195" cy="268" rx="128" ry="36" fill="#DE5B3C"/>
+      <g transform="translate(66 252)"><path d="M-6 26l52 6 6-3-52-7z" fill="#8E2A1B"/><rect x="-6" y="-34" width="34" height="50" rx="5" transform="rotate(-24)" fill="#F1E3D0"/><rect x="6" y="-34" width="34" height="50" rx="5" transform="rotate(-6)" fill="#FFFDF8"/><path d="M22-22c-5 7-10 9-10 14.500a5 5 0 0 0 8.500 3.600l-1.500 5h7l-1.500-5a5 5 0 0 0 8.500-3.600c0-5.500-6-7.500-11-14.500z" transform="rotate(-6)" fill="#241335"/></g>
+      <g transform="translate(300 232)"><ellipse cx="4" cy="44" rx="26" ry="7" fill="#8E2A1B"/><circle cy="-4" r="13" fill="#2FB49A"/><path d="M-8 8H8l9 30h-34z" fill="#2FB49A"/><rect x="-20" y="34" width="40" height="11" rx="5.500" fill="#2FB49A"/><path d="M0-17a13 13 0 0 1 8 23l9 28h3v11H4z" fill="#1F8A76"/></g>
+      <g transform="translate(262 262)"><ellipse cx="3" cy="25" rx="17" ry="5" fill="#8E2A1B"/><circle cy="-4" r="9" fill="#5B8CFF"/><path d="M-6 4H6l5 18h-22z" fill="#5B8CFF"/><rect x="-14" y="18" width="28" height="8" rx="4" fill="#5B8CFF"/><path d="M0-13a9 9 0 0 1 6 16l5 15h3v8H3z" fill="#3A66D6"/></g>
+      <g transform="translate(140 292) rotate(-12)"><rect x="-26" y="-13" width="54" height="28" rx="6" fill="#DCCBB6"/><rect x="-26" y="-16" width="54" height="28" rx="6" fill="#FFFDF8"/><path d="M1-13V9" stroke="#C9B6A0" stroke-width="2"/><g fill="#241335"><circle cx="-12" cy="-2" r="3"/><circle cx="8" cy="-9" r="2.600"/><circle cx="20" cy="4" r="2.600"/><circle cx="14" cy="-2.500" r="2.600"/></g></g>
+    </svg>
+    <button id="die" type="button" aria-label="Roll the dice and let it pick a game"><svg viewBox="0 0 100 108" aria-hidden="true"><g stroke-width="7" stroke-linejoin="round"><path d="M50 6L93 27 50 49 7 27z" fill="#FFE08F" stroke="#FFE08F"/><path d="M7 32l41 21v47L7 78z" fill="#FFC247" stroke="#FFC247"/><path d="M93 32L52 53v47l41-22z" fill="#E09A1E" stroke="#E09A1E"/></g><g fill="#2A1500"><ellipse cx="50" cy="27" rx="8" ry="4.600"/><ellipse cx="18" cy="51" rx="4.600" ry="6.400"/><ellipse cx="37" cy="81" rx="4.600" ry="6.400"/><ellipse cx="82" cy="48" rx="4.600" ry="6.400"/><ellipse cx="72" cy="66" rx="4.600" ry="6.400"/><ellipse cx="62" cy="84" rx="4.600" ry="6.400"/></g></svg></button>
   </div>
-
-  <div class="quick" id="quick">
-  <button class="night-open" id="nightOpen" type="button"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="#14121F"/><path d="M30 10a14 14 0 1 0 8 25A16 16 0 0 1 30 10z" fill="#F2B33D"/><circle cx="14" cy="15" r="1.6" fill="#fff"/><circle cx="20" cy="9" r="1.2" fill="#fff"/><circle cx="11" cy="24" r="1.1" fill="#fff"/></svg><div><b>Game Night</b><span>Pick a few games, play them back to back in one room, keep score all night.</span></div></button>
-  <button class="spin-open" id="spinOpen" type="button"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17" fill="#F2B33D"/><path d="M20 20L20 3A17 17 0 0 1 34.7 11.5z" fill="#C23A5B"/><path d="M20 20L34.7 28.5A17 17 0 0 1 20 37z" fill="#2D5BD8"/><path d="M20 20L5.3 28.5A17 17 0 0 1 5.3 11.5z" fill="#1E8A55"/><circle cx="20" cy="20" r="4" fill="#14121F"/></svg>Can't decide? Spin the wheel</button>
-  </div>
-
-  <div class="wheel-modal" id="nightModal" hidden>
-    <div class="wheel-box" role="dialog" aria-modal="true" aria-labelledby="nightTitle">
-      <div class="wheel-top">
-        <h2 id="nightTitle">Game Night</h2>
-        <button class="wheel-close" id="nightClose" type="button">Close</button>
-      </div>
-      <div class="night-tabs" role="tablist">
-        <button type="button" role="tab" id="tabHost" aria-selected="true">Host a night</button>
-        <button type="button" role="tab" id="tabJoin" aria-selected="false">Join a night</button>
-      </div>
-      <button class="wheel-close" id="nightResume" type="button" hidden style="width:100%;padding:10px">Back to your Game Night</button>
-      <label class="night-label" for="nightName">Your name</label>
-      <input class="night-input" id="nightName" maxlength="14" autocomplete="nickname" placeholder="Type your name">
-      <div class="night-pane" id="paneHost">
-        <p class="night-label">Quick picks</p>
-        <div class="night-presets" id="nightPresets">
-          <button type="button" data-preset="party">Party mix</button>
-          <button type="button" data-preset="brain">Brain night</button>
-          <button type="button" data-preset="classic">Table classics</button>
-          <button type="button" data-preset="clear">Clear</button>
-        </div>
-        <p class="night-label">Tonight's games, in order</p>
-        <ol class="night-order" id="nightOrder"></ol>
-        <p class="night-label">Add games and rounds</p>
-        <div class="night-games" id="nightGames"></div>
-        <p class="night-msg" id="hostMsg" aria-live="polite"></p>
-        <div class="wheel-actions"><button type="button" class="go-play" id="nightStart">Start the night</button></div>
-        <p class="night-msg">Everyone moves to the next game together. Anyone can vote to skip a game, and points add up across the whole night.</p>
-      </div>
-      <div class="night-pane" id="paneJoin" hidden>
-        <label class="night-label" for="nightCode">Night code</label>
-        <input class="night-input night-code" id="nightCode" maxlength="4" placeholder="CODE" autocomplete="off" autocapitalize="characters" spellcheck="false">
-        <p class="night-msg" id="joinMsg" aria-live="polite"></p>
-        <div class="wheel-actions"><button type="button" class="go-play" id="nightJoin">Join</button></div>
-      </div>
-    </div>
-  </div>
-
-  <div class="wheel-modal" id="wheelModal" hidden>
-    <div class="wheel-box" role="dialog" aria-modal="true" aria-labelledby="wheelTitle">
-      <div class="wheel-top">
-        <h2 id="wheelTitle">Spin for a game</h2>
-        <button class="wheel-close" id="wheelClose" type="button">Close</button>
-      </div>
-      <label class="wheel-skipped" for="wheelPlayers">How many of you? <select id="wheelPlayers">
-        <option value="0">Any number</option><option value="1">Just me</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="8">7–8</option><option value="10">9 or more</option>
-      </select></label>
-      <div class="wheel-wrap">
-        <svg class="pointer" viewBox="0 0 30 34" aria-hidden="true"><path d="M15 34L2 6a14 14 0 0 1 26 0z" fill="#F4F2FA"/><circle cx="15" cy="11" r="5" fill="#14121F"/></svg>
-        <svg class="wheel" id="wheel" viewBox="-110 -110 220 220" aria-hidden="true"></svg>
-        <div class="hub" aria-hidden="true">SPIN</div>
-      </div>
-      <p class="wheel-result" id="wheelResult" aria-live="polite">Tap Spin and let the wheel choose.</p>
-      <div class="wheel-actions">
-        <button type="button" id="wheelSpin" class="go-play">Spin</button>
-      </div>
-      <p class="wheel-skipped" id="wheelSkipped"></p>
-    </div>
-  </div>
-
-  <section class="recent" id="recent" aria-labelledby="recentH" hidden>
-    <p class="label" id="recentH">Played lately</p>
-    <div class="recent-row" id="recentRow"></div>
-  </section>
-
-  <div class="listbar">
-    <span id="count" aria-live="polite"></span>
-    <span class="views" role="group" aria-label="Layout">
-      <button type="button" data-look="a" aria-pressed="false" aria-label="Big cards" title="Big cards"><svg viewBox="0 0 18 18" aria-hidden="true"><rect x="2" y="2" width="14" height="6" rx="2" fill="currentColor"/><rect x="2" y="10" width="14" height="6" rx="2" fill="currentColor"/></svg></button>
-      <button type="button" data-look="b" aria-pressed="false" aria-label="Grid" title="Grid"><svg viewBox="0 0 18 18" aria-hidden="true"><rect x="2" y="2" width="6" height="6" rx="1.6" fill="currentColor"/><rect x="10" y="2" width="6" height="6" rx="1.6" fill="currentColor"/><rect x="2" y="10" width="6" height="6" rx="1.6" fill="currentColor"/><rect x="10" y="10" width="6" height="6" rx="1.6" fill="currentColor"/></svg></button>
-      <button type="button" data-look="c" aria-pressed="false" aria-label="List" title="List"><svg viewBox="0 0 18 18" aria-hidden="true"><rect x="2" y="2.5" width="3.5" height="3.5" rx="1" fill="currentColor"/><rect x="7" y="3" width="9" height="2.5" rx="1.2" fill="currentColor"/><rect x="2" y="7.25" width="3.5" height="3.5" rx="1" fill="currentColor"/><rect x="7" y="7.75" width="9" height="2.5" rx="1.2" fill="currentColor"/><rect x="2" y="12" width="3.5" height="3.5" rx="1" fill="currentColor"/><rect x="7" y="12.5" width="9" height="2.5" rx="1.2" fill="currentColor"/></svg></button>
-    </span>
-  </div>
-
-  <nav class="games" aria-label="Games">
-    <a class="game spade" data-game="spade" data-min="4" data-max="12" data-short="Spade &amp; Speak" href="/spade-and-speak/">
-      <span class="emblem"><svg viewBox="0 0 40 40" aria-hidden="true"><path fill="#fff" d="M20 4C14 12 6 16 6 23a7 7 0 0 0 12 5l-2 8h8l-2-8a7 7 0 0 0 12-5c0-7-8-11-14-19z"/></svg></span>
-      <div>
-        <h2>Spade &amp; Speak</h2>
-        <p>Describe the word before the 30 seconds run out. Team party game.</p>
-        <span class="chips"><span>2–6 teams</span><span>Online rooms</span><span>Voice chat</span></span>
-      </div>
-      <span class="go" aria-hidden="true">›</span>
-    </a>
-
-    <a class="game president" data-game="president" data-min="2" data-max="8" data-short="President" href="/president-and-peasant/">
-      <span class="emblem"><svg viewBox="0 0 40 40" aria-hidden="true"><path fill="#E8C468" d="M6 30l3-17 7 8 4-11 4 11 7-8 3 17z"/><rect x="6" y="31" width="28" height="4" rx="1.5" fill="#E8C468"/></svg></span>
-      <div>
-        <h2>President &amp; Peasant</h2>
-        <p>Get rid of your cards first and become President. 2 is high, 6s are wild.</p>
-        <span class="chips"><span>2–8 players</span><span>Online rooms</span><span>vs computer</span></span>
-      </div>
-      <span class="go" aria-hidden="true">›</span>
-    </a>
-
-    <a class="game tycoon" data-game="tycoon" data-min="2" data-max="8" data-short="Tycoon" href="/grand-tour-tycoon/">
-      <span class="emblem"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="7" y="17" width="9" height="16" rx="1" fill="#fff"/><rect x="18" y="9" width="15" height="24" rx="1" fill="#fff"/><g fill="#2D50B5"><rect x="21" y="13" width="3" height="3"/><rect x="27" y="13" width="3" height="3"/><rect x="21" y="19" width="3" height="3"/><rect x="27" y="19" width="3" height="3"/><rect x="10" y="21" width="3" height="3"/><rect x="10" y="27" width="3" height="3"/></g></svg></span>
-      <div>
-        <h2>Grand Tour Tycoon</h2>
-        <p>Buy property, build hotels and bankrupt your friends.</p>
-        <span class="chips"><span>2–8 players</span><span>Online rooms</span><span>Pass and play</span></span>
-      </div>
-      <span class="go" aria-hidden="true">›</span>
-    </a>
-    <a class="game ludo" data-game="ludo" data-min="2" data-max="4" data-short="Ludo" href="/ludo/">
-      <span class="emblem"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="3" fill="#E5484D" stroke="#fff" stroke-width="2"/><rect x="21" y="5" width="14" height="14" rx="3" fill="#2FA46B" stroke="#fff" stroke-width="2"/><rect x="5" y="21" width="14" height="14" rx="3" fill="#3C7BF0" stroke="#fff" stroke-width="2"/><rect x="21" y="21" width="14" height="14" rx="3" fill="#F2B705" stroke="#fff" stroke-width="2"/></svg></span>
-      <div>
-        <h2>Ludo</h2>
-        <p>Roll a 6 to come out, race your four tokens home, capture your friends.</p>
-        <span class="chips"><span>2–4 players</span><span>Online rooms</span><span>vs computer</span></span>
-      </div>
-      <span class="go" aria-hidden="true">›</span>
-    </a>
-    <a class="game dominoes" data-game="dominoes" data-min="2" data-max="4" data-short="Dominoes" href="/dominoes/">
-      <span class="emblem"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="12" y="3" width="16" height="34" rx="3" fill="#FBF7EE"/><path d="M13 20h14" stroke="#B9A98F" stroke-width="1.5"/><circle cx="20" cy="11.5" r="2.2" fill="#1E1712"/><circle cx="16" cy="25" r="2.2" fill="#1E1712"/><circle cx="24" cy="32" r="2.2" fill="#1E1712"/></svg></span>
-      <div>
-        <h2>Dominoes</h2>
-        <p>Match the ends and play out your tiles first. Draw or Block game, first to 100.</p>
-        <span class="chips"><span>2–4 players</span><span>Online rooms</span><span>vs computer</span></span>
-      </div>
-      <span class="go" aria-hidden="true">›</span>
-    </a>
-    <a class="game liars" data-game="liars" data-min="2" data-max="6" data-short="Liar's Dice" href="/liars-dice/">
-      <span class="emblem"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="6" y="6" width="28" height="28" rx="7" fill="#FFFDF7"/><circle cx="14" cy="14" r="3" fill="#FF5A5F"/><circle cx="20" cy="20" r="3" fill="#1B1B22"/><circle cx="26" cy="26" r="3" fill="#1B1B22"/></svg></span>
-      <div>
-        <h2>Liar's Dice</h2>
-        <p>Hide your dice, bid on everyone's, and call &ldquo;Liar!&rdquo; on the bluffers.</p>
-        <span class="chips"><span>2–6 players</span><span>Online rooms</span><span>vs computer</span></span>
-      </div>
-      <span class="go" aria-hidden="true">›</span>
-    </a>
-    <a class="game four" data-game="four" data-min="2" data-max="2" data-short="Four in a Row" href="/four-in-a-row/">
-      <span class="emblem"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="13" cy="13" r="6" fill="#F2484F"/><circle cx="27" cy="13" r="6" fill="#F7C531"/><circle cx="13" cy="27" r="6" fill="#F7C531"/><circle cx="27" cy="27" r="6" fill="#F2484F"/></svg></span>
-      <div>
-        <h2>Four in a Row</h2>
-        <p>Drop discs and line up four before your opponent. Quick brain game.</p>
-        <span class="chips"><span>2 players</span><span>Online rooms</span><span>vs computer</span></span>
-      </div>
-      <span class="go" aria-hidden="true">›</span>
-    </a>
-    <a class="game checkers" data-game="checkers" data-min="2" data-max="2" data-short="Checkers" href="/checkers/">
-      <span class="emblem"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="15" cy="15" r="8" fill="#D9423A" stroke="#fff" stroke-width="1.5"/><circle cx="25" cy="25" r="8" fill="#2C2A31" stroke="#fff" stroke-width="1.5"/></svg></span>
-      <div>
-        <h2>Checkers</h2>
-        <p>Jump, capture and crown kings. Classic brain game for two.</p>
-        <span class="chips"><span>2 players</span><span>Online rooms</span><span>vs computer</span></span>
-      </div>
-      <span class="go" aria-hidden="true">›</span>
-    </a>
-    <a class="game dots" data-game="dots" data-min="2" data-max="4" data-short="Dots &amp; Boxes" href="/dots-and-boxes/">
-      <span class="emblem"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="8" y="8" width="12" height="12" fill="#F2545B" opacity=".4"/><path d="M8 8h12v12H8z" fill="none" stroke="#F2545B" stroke-width="2.5" stroke-linecap="round"/><path d="M20 8h12M32 8v12" stroke="#2FA9E0" stroke-width="2.5" stroke-linecap="round"/><g fill="#fff"><circle cx="8" cy="8" r="2.2"/><circle cx="20" cy="8" r="2.2"/><circle cx="32" cy="8" r="2.2"/><circle cx="8" cy="20" r="2.2"/><circle cx="20" cy="20" r="2.2"/><circle cx="32" cy="20" r="2.2"/><circle cx="8" cy="32" r="2.2"/><circle cx="20" cy="32" r="2.2"/><circle cx="32" cy="32" r="2.2"/></g></svg></span>
-      <div>
-        <h2>Dots and Boxes</h2>
-        <p>Join the dots, close boxes, steal the long chains. Easy to learn, hard to master.</p>
-        <span class="chips"><span>2–4 players</span><span>Online rooms</span><span>vs computer</span></span>
-      </div>
-      <span class="go" aria-hidden="true">›</span>
-    </a>
-    <a class="game mancala" data-game="mancala" data-min="2" data-max="2" data-short="Mancala" href="/mancala/">
-      <span class="emblem"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="3" y="11" width="34" height="18" rx="9" fill="#6B3F1E"/><circle cx="13" cy="20" r="5" fill="#2E1A0B"/><circle cx="27" cy="20" r="5" fill="#2E1A0B"/><circle cx="12" cy="19" r="1.8" fill="#E8C547"/><circle cx="14.5" cy="21" r="1.8" fill="#7BC96F"/><circle cx="27" cy="20" r="1.8" fill="#E8794C"/></svg></span>
-      <div>
-        <h2>Mancala</h2>
-        <p>Sow seeds, steal from empty pits, fill your store. Ancient strategy game.</p>
-        <span class="chips"><span>2 players</span><span>Online rooms</span><span>vs computer</span></span>
-      </div>
-      <span class="go" aria-hidden="true">›</span>
-    </a>
-    <a class="game imposter" data-game="imposter" data-min="3" data-max="10" data-short="Imposter" href="/imposter/">
-      <span class="emblem"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M6 20c8-6 18-8 26-8s18 2 26 8c0 16-6 30-26 34C12 50 6 36 6 20z" fill="#FF4D6D"/><path d="M14 27c3-4 9-5 13-1-3 4-9 5-13 1zM37 26c4-4 10-3 13 1-4 4-10 3-13-1z" fill="#17122B"/><path d="M25 41c4 3 10 3 14 0" stroke="#17122B" stroke-width="3" fill="none" stroke-linecap="round"/></svg></span>
-      <div>
-        <h2>Imposter</h2>
-        <p>Everyone knows the secret word except one. Say one word each and vote out the faker.</p>
-        <span class="chips"><span>3–10 players</span><span>Online rooms</span><span>Pass one phone</span></span>
-      </div>
-      <span class="go" aria-hidden="true">›</span>
-    </a>
-    <a class="game closest" data-game="closest" data-min="2" data-max="8" data-short="Closest Guess" href="/closest-guess/">
-      <span class="emblem"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28" fill="#FF9F1C"/><circle cx="32" cy="32" r="20" fill="#0D1A33"/><circle cx="32" cy="32" r="12" fill="#5EE0B5"/><circle cx="32" cy="32" r="5" fill="#0D1A33"/></svg></span>
-      <div>
-        <h2>Closest Guess</h2>
-        <p>How tall is the Burj Khalifa? Nobody knows exactly, so the closest guess wins.</p>
-        <span class="chips"><span>2–8 players</span><span>Online rooms</span><span>vs computer</span></span>
-      </div>
-      <span class="go" aria-hidden="true">›</span>
-    </a>
-    <a class="game codebreaker" data-game="codebreaker" data-min="1" data-max="8" data-short="Code Breaker" href="/code-breaker/">
-      <span class="emblem"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="8" y="26" width="48" height="32" rx="8" fill="#3DDC84"/><path d="M20 26v-6a12 12 0 0 1 24 0v6" stroke="#3DDC84" stroke-width="6" fill="none"/><circle cx="20" cy="42" r="4.5" fill="#FF5A5F"/><circle cx="32" cy="42" r="4.5" fill="#FFD23F"/><circle cx="44" cy="42" r="4.5" fill="#3A86FF"/></svg></span>
-      <div>
-        <h2>Code Breaker</h2>
-        <p>Crack the secret colour code from the clues. A new daily code, or race your friends.</p>
-        <span class="chips"><span>1–8 players</span><span>Daily code</span><span>vs computer</span></span>
-      </div>
-      <span class="go" aria-hidden="true">›</span>
-    </a>
-    <a class="game memory" data-game="memory" data-min="1" data-max="6" data-short="Memory Match" href="/memory-match/">
-      <span class="emblem"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="6" y="12" width="28" height="36" rx="5" fill="#FF6B9A" transform="rotate(-10 20 30)"/><rect x="28" y="14" width="28" height="36" rx="5" fill="#FFFDF8" transform="rotate(8 42 32)"/><circle cx="42" cy="32" r="6" fill="#FFC93C" transform="rotate(8 42 32)"/></svg></span>
-      <div>
-        <h2>Memory Match</h2>
-        <p>Flip two cards, find the pairs, remember where everything is.</p>
-        <span class="chips"><span>1–6 players</span><span>Online rooms</span><span>vs computer</span></span>
-      </div>
-      <span class="go" aria-hidden="true">›</span>
-    </a>
-    <a class="game trivia" data-game="trivia" data-min="1" data-max="10" data-short="Trivia" href="/trivia/">
-      <span class="emblem"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="6" y="6" width="52" height="52" rx="16" fill="#FFB627"/><text x="32" y="45" font-size="36" font-weight="900" text-anchor="middle" fill="#1B1240" font-family="Arial, sans-serif">?</text></svg></span>
-      <div>
-        <h2>Trivia</h2>
-        <p>Classic quiz, Left or Right knockout, or Minefield: pick the right answers, one wrong and you're out.</p>
-        <span class="chips"><span>1–10 players</span><span>Online rooms</span><span>vs computer</span></span>
-      </div>
-      <span class="go" aria-hidden="true">›</span>
-    </a>
-    <a class="game letters" data-game="letters" data-min="2" data-max="10" data-short="Letter Game" href="/letter-game/">
-      <span class="emblem"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="6" y="6" width="52" height="52" rx="14" fill="#FFD166"/><text x="32" y="46" font-size="34" font-weight="900" text-anchor="middle" fill="#10302A" font-family="Arial, sans-serif">ب</text></svg></span>
-      <div>
-        <h2>Letter Game</h2>
-        <p>A letter comes up: everyone fills name, animal, plant, thing, country. Shout STOP when you're done.</p>
-        <span class="chips"><span>2–10 players</span><span>Arabic or English</span><span>Online rooms</span></span>
-      </div>
-      <span class="go" aria-hidden="true">›</span>
-    </a>
-    <a class="game cluecards" data-game="cluecards" data-min="2" data-max="10" data-short="Clue Cards" href="/clue-cards/">
-      <span class="emblem"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="10" y="6" width="40" height="52" rx="8" fill="#FFF8EC" transform="rotate(-8 30 32)"/><text x="31" y="42" font-size="28" font-weight="900" text-anchor="middle" fill="#FF9E5E" font-family="Arial, sans-serif">?</text></svg></span>
-      <div>
-        <h2>Clue Cards</h2>
-        <p>Everyone gets a secret word and writes a clue. Guess whose word each clue is about, and score when yours is guessed.</p>
-        <span class="chips"><span>2–10 players</span><span>English or Arabic</span><span>Online rooms</span></span>
-      </div>
-      <span class="go" aria-hidden="true">›</span>
-    </a>
-    <a class="game draw" data-game="draw" data-min="2" data-max="10" data-short="Draw & Guess" href="/draw-guess/">
-      <span class="emblem"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="6" y="6" width="52" height="52" rx="12" fill="#fff"/><path d="M14 44c8-14 14 4 22-8s10-12 14-6" stroke="#2F80ED" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="46" cy="20" r="5" fill="#FFCB47"/></svg></span>
-      <div>
-        <h2>Draw &amp; Guess</h2>
-        <p>Draw a secret word on your phone while everyone races to guess it. Quick guesses score more.</p>
-        <span class="chips"><span>2–10 players</span><span>English or Arabic</span><span>Online rooms</span></span>
-      </div>
-      <span class="go" aria-hidden="true">›</span>
-    </a>
-    <a class="game eights" data-game="eights" data-min="2" data-max="6" data-short="Crazy Eights" href="/crazy-eights/">
-      <span class="emblem"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="14" y="6" width="38" height="52" rx="6" fill="#FFFDF7"/><text x="33" y="44" font-size="32" font-weight="900" text-anchor="middle" fill="#D6303A" font-family="Arial, sans-serif">8</text></svg></span>
-      <div>
-        <h2>Crazy Eights</h2>
-        <p>Match the suit or the number, eights are wild. 2s make the next player draw, jacks skip, aces reverse.</p>
-        <span class="chips"><span>2–6 players</span><span>Online rooms</span><span>vs computer</span></span>
-      </div>
-      <span class="go" aria-hidden="true">›</span>
-    </a>
-    <a class="game mafia" data-game="mafia" data-min="4" data-max="16" data-short="Mafia" href="/mafia/">
-      <span class="emblem"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M14 30h36l-4-10H18z" fill="#E8B04A"/><rect x="10" y="29" width="44" height="5" rx="2" fill="#E8B04A"/><circle cx="25" cy="42" r="4" fill="#E8B04A"/><circle cx="39" cy="42" r="4" fill="#E8B04A"/></svg></span>
-      <div>
-        <h2>Mafia</h2>
-        <p>Secret roles on everyone's phone. The mafia strike at night; the town votes them out by day. No narrator needed.</p>
-        <span class="chips"><span>4–16 players</span><span>Online rooms</span><span>Party</span></span>
-      </div>
-      <span class="go" aria-hidden="true">›</span>
-    </a>
-    <a class="game backgammon" data-game="backgammon" data-min="1" data-max="2" data-short="Backgammon" href="/backgammon/">
-      <span class="emblem"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="4" y="10" width="56" height="44" rx="6" fill="#5B3A22"/><path d="M8 14l6 18 6-18zM20 14l6 18 6-18zM34 50l6-18 6 18zM46 50l6-18 6 18z" fill="#C9A27A"/><circle cx="26" cy="44" r="5" fill="#F5EFE4"/><circle cx="40" cy="20" r="5" fill="#C0392B"/></svg></span>
-      <div>
-        <h2>Backgammon</h2>
-        <p>Race your checkers home, hit the blots, double the stakes. Play a friend, the computer, or two on one phone.</p>
-        <span class="chips"><span>2 players</span><span>Online rooms</span><span>vs computer</span></span>
-      </div>
-      <span class="go" aria-hidden="true">›</span>
-    </a>
-    <a class="game words" data-game="words" data-min="1" data-max="10" data-short="Word Guess" href="/word-guess/">
-      <span class="emblem"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="4" y="22" width="18" height="18" rx="4" fill="#4CC38A"/><rect x="23" y="22" width="18" height="18" rx="4" fill="#E8B93C"/><rect x="42" y="22" width="18" height="18" rx="4" fill="#3A4256"/></svg></span>
-      <div>
-        <h2>Word Guess</h2>
-        <p>Find the hidden five-letter word in six tries. A new word every day in English and Arabic, or race your friends.</p>
-        <span class="chips"><span>Daily word</span><span>English &amp; Arabic</span><span>Race rooms</span></span>
-      </div>
-      <span class="go" aria-hidden="true">›</span>
-    </a>
-    <a class="game fake" data-game="fake" data-min="2" data-max="8" data-short="Fake Answers" href="/fake-answers/">
-      <span class="emblem"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M6 20c8-6 18-8 26-8s18 2 26 8c0 18-10 32-26 32S6 38 6 20z" fill="#FF5FA2"/><ellipse cx="22" cy="28" rx="7" ry="5" fill="#1C0F33"/><ellipse cx="42" cy="28" rx="7" ry="5" fill="#1C0F33"/><path d="M22 41c6 4 14 4 20 0" stroke="#1C0F33" stroke-width="4" fill="none" stroke-linecap="round"/></svg></span>
-      <div>
-        <h2>Fake Answers</h2>
-        <p>A strange true fact with a word missing. Write a fake answer that fools your friends, then spot the real one.</p>
-        <span class="chips"><span>2–8 players</span><span>Online rooms</span><span>English &amp; Arabic</span></span>
-      </div>
-      <span class="go" aria-hidden="true">›</span>
-    </a>
-    <a class="game bomb" data-game="bomb" data-min="2" data-max="10" data-short="Word Bomb" href="/word-bomb/">
-      <span class="emblem"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="54" cy="70" r="40" fill="#2A2F45"/><circle cx="40" cy="56" r="10" fill="#4A5274"/><path d="M80 24c6-8 10-10 12-10" stroke="#C9A27A" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="92" cy="14" r="8" fill="#FFB020"/></svg></span>
-      <div>
-        <h2>Word Bomb</h2>
-        <p>Pass the ticking bomb. Name a fruit, a country, a job… before it blows up in your hands. Last one standing wins.</p>
-        <span class="chips"><span>2–10 players</span><span>Online rooms</span><span>English &amp; Arabic</span></span>
-      </div>
-      <span class="go" aria-hidden="true">›</span>
-    </a>
-    <a class="game spyteams" data-game="spyteams" data-min="4" data-max="16" data-short="Spy Teams" href="/spy-teams/">
-      <span class="emblem"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="6" y="6" width="24" height="24" rx="5" fill="#E5484D"/><rect x="34" y="6" width="24" height="24" rx="5" fill="#EFE6D2"/><rect x="6" y="34" width="24" height="24" rx="5" fill="#EFE6D2"/><rect x="34" y="34" width="24" height="24" rx="5" fill="#3E8BFF"/><circle cx="46" cy="18" r="5" fill="#23201A"/></svg></span>
-      <div>
-        <h2>Spy Teams</h2>
-        <p>Two teams, 25 words. Your spymaster gives one-word clues; find all your words first and dodge the trap.</p>
-        <span class="chips"><span>4–16 players</span><span>Teams</span><span>English &amp; Arabic</span></span>
-      </div>
-      <span class="go" aria-hidden="true">›</span>
-    </a>
-    <a class="game defuse" data-game="defuse" data-min="2" data-max="8" data-short="Defuse" href="/defuse/">
-      <span class="emblem"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><radialGradient id="hbS" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="#7a7a7a"/><stop offset=".45" stop-color="#2d2d2d"/><stop offset="1" stop-color="#080808"/></radialGradient><linearGradient id="hbC" x1="0" x2="1"><stop offset="0" stop-color="#e2e2e2"/><stop offset=".5" stop-color="#8c8c8c"/><stop offset="1" stop-color="#3f3f3f"/></linearGradient><radialGradient id="hbK"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="#FFC857"/><stop offset="1" stop-color="#FF6A3D" stop-opacity="0"/></radialGradient></defs><ellipse cx="31" cy="60.5" rx="17" ry="3" fill="#000" opacity=".4"/><circle cx="30" cy="38" r="21" fill="url(#hbS)"/><ellipse cx="22" cy="28" rx="7.5" ry="4.5" fill="#fff" opacity=".3" transform="rotate(-35 22 28)"/><rect x="25" y="9" width="13" height="10" rx="2.5" fill="url(#hbC)" transform="rotate(32 31 14)"/><path d="M41 11 Q50 4 55 11" fill="none" stroke="#e3d2b0" stroke-width="3" stroke-linecap="round"/><circle cx="56" cy="10" r="7" fill="url(#hbK)"/><circle cx="56" cy="10" r="2.5" fill="#fff"/></svg></span>
-      <div>
-        <h2>Defuse</h2>
-        <p>One of you sees the bomb, everyone else holds the manual. Talk fast and cut the right wire.</p>
-        <span class="chips"><span>2–8 players</span><span>Online rooms</span><span>English &amp; Arabic</span></span>
-      </div>
-      <span class="go" aria-hidden="true">›</span>
-    </a>
-    <a class="game bluff" data-game="bluff" data-min="2" data-max="8" data-short="Bluff" href="/bluff/">
-      <span class="emblem"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="14" y="6" width="34" height="48" rx="5" fill="#B8323A" transform="rotate(-12 31 30)"/><rect x="20" y="10" width="34" height="48" rx="5" fill="#FFFDF7" transform="rotate(10 37 34)"/><text x="37" y="44" font-size="24" text-anchor="middle" font-family="Arial" font-weight="bold" fill="#D6303A">?</text></svg></span>
-      <div>
-        <h2>Bluff</h2>
-        <p>Put cards down face down and say what they are. Lie if you dare; get caught and the whole pile is yours.</p>
-        <span class="chips"><span>2–8 players</span><span>Online rooms</span><span>vs computer</span></span>
-      </div>
-      <span class="go" aria-hidden="true">›</span>
-    </a>
-    <a class="game crowd" data-game="crowd" data-min="2" data-max="8" data-short="Match the Crowd" href="/match-the-crowd/">
-      <span class="emblem"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28" fill="#FFC531"/><circle cx="21" cy="29" r="6" fill="#0B2B33"/><circle cx="43" cy="29" r="6" fill="#0B2B33"/><path d="M10 50a11 11 0 0 1 22 0zM32 50a11 11 0 0 1 22 0z" fill="#0B2B33"/><circle cx="32" cy="25" r="7" fill="#5EE0B5"/><path d="M21 52a11 11 0 0 1 22 0z" fill="#5EE0B5"/></svg></span>
-      <div>
-        <h2>Match the Crowd</h2>
-        <p>Name a fruit you'd bring to a picnic. Everyone answers in secret; score for every friend who wrote the same thing.</p>
-        <span class="chips"><span>2–8 players</span><span>Online rooms</span><span>vs computer</span><span>English + Arabic</span></span>
-      </div>
-      <span class="go" aria-hidden="true">›</span>
-    </a>
-    <a class="game wallrace" data-game="wallrace" data-min="2" data-max="4" data-short="Wall Race" href="/wall-race/">
-      <span class="emblem"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="6" y="6" width="52" height="52" rx="8" fill="#F2C14E"/><rect x="14" y="30" width="36" height="5" rx="2" fill="#14201C"/><circle cx="32" cy="46" r="6" fill="#14201C"/><circle cx="20" cy="18" r="5" fill="#fff"/></svg></span>
-      <div>
-        <h2>Wall Race</h2>
-        <p>Race your pawn across the board, or drop a wall to block your rivals. Think ahead, don't trap anyone completely.</p>
-        <span class="chips"><span>2–4 players</span><span>Online rooms</span><span>vs computer</span></span>
-      </div>
-      <span class="go" aria-hidden="true">›</span>
-    </a>
-    <a class="game seabattle" data-game="seabattle" data-min="2" data-max="2" data-short="Sea Battle" href="/sea-battle/">
-      <span class="emblem"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="6" y="6" width="52" height="52" rx="10" fill="#14587C"/><rect x="12" y="38" width="30" height="9" rx="4" fill="#9AA7B3"/><rect x="24" y="18" width="9" height="30" rx="4" fill="#9AA7B3"/><path d="M42 12l10 10M52 12L42 22" stroke="#FF5E5E" stroke-width="4" stroke-linecap="round"/><circle cx="48" cy="46" r="4" fill="#E8F4FF"/></svg></span>
-      <div>
-        <h2>Sea Battle</h2>
-        <p>Hide your fleet, then take turns firing at your rival's waters. Sink every ship first.</p>
-        <span class="chips"><span>2 players</span><span>Online rooms</span><span>vs computer</span></span>
-      </div>
-      <span class="go" aria-hidden="true">›</span>
-    </a>
-    <a class="game reversi" data-game="reversi" data-min="2" data-max="2" data-short="Reversi" href="/reversi/">
-      <span class="emblem"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="6" y="6" width="52" height="52" rx="10" fill="#2C7A4B"/><circle cx="22" cy="22" r="10" fill="#1c1c1c"/><circle cx="42" cy="22" r="10" fill="#f3efe6"/><circle cx="22" cy="42" r="10" fill="#f3efe6"/><circle cx="42" cy="42" r="10" fill="#1c1c1c"/></svg></span>
-      <div>
-        <h2>Reversi</h2>
-        <p>Trap your rival's discs between yours and flip them. Grab the corners, finish with the most.</p>
-        <span class="chips"><span>2 players</span><span>Online rooms</span><span>vs computer</span></span>
-      </div>
-      <span class="go" aria-hidden="true">›</span>
-    </a>
-    <a class="game gomoku" data-game="gomoku" data-min="2" data-max="2" data-short="Gomoku" href="/gomoku/">
-      <span class="emblem"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="6" y="6" width="52" height="52" rx="10" fill="#C99A55"/><path d="M19 6v52M32 6v52M45 6v52M6 19h52M6 32h52M6 45h52" stroke="#7A5524" stroke-width="2"/><circle cx="19" cy="19" r="7" fill="#1a1a1a"/><circle cx="32" cy="32" r="7" fill="#f4f0e6"/><circle cx="45" cy="45" r="7" fill="#1a1a1a"/></svg></span>
-      <div>
-        <h2>Gomoku</h2>
-        <p>Be first to line up five stones in a row on a big board. Block your rival while you build.</p>
-        <span class="chips"><span>2 players</span><span>Online rooms</span><span>vs computer</span></span>
-      </div>
-      <span class="go" aria-hidden="true">›</span>
-    </a>
-    <a class="game hex" data-game="hex" data-min="2" data-max="2" data-short="Hex" href="/hex/">
-      <span class="emblem"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="6" y="6" width="52" height="52" rx="10" fill="#2A3558"/><path d="M22 14l8 5v10l-8 5-8-5V19z" fill="#E2574C"/><path d="M42 30l8 5v10l-8 5-8-5V35z" fill="#3E8EDE"/><path d="M26 36l6 3.5V47l-6 3.5-6-3.5v-7.5z" fill="#E2574C"/></svg></span>
-      <div>
-        <h2>Hex</h2>
-        <p>Join your two sides of the board with a chain of hexagons. There are never any draws.</p>
-        <span class="chips"><span>2 players</span><span>Online rooms</span><span>vs computer</span></span>
-      </div>
-      <span class="go" aria-hidden="true">›</span>
-    </a>
-    <a class="game survey" data-game="survey" data-min="2" data-max="8" data-short="Survey Showdown" href="/survey-showdown/">
-      <span class="emblem"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="4" y="8" width="56" height="48" rx="9" fill="#5B2A8F"/><rect x="10" y="15" width="44" height="8" rx="3" fill="#FFC531"/><rect x="10" y="27" width="34" height="8" rx="3" fill="#F2F5FC"/><rect x="10" y="39" width="24" height="8" rx="3" fill="#A3B1D1"/></svg></span>
-      <div>
-        <h2>Survey Showdown</h2>
-        <p>Guess the most popular answers on a hidden survey board. Common answers score big.</p>
-        <span class="chips"><span>2–8 players</span><span>Online rooms</span><span>vs computer</span><span>English + Arabic</span></span>
-      </div>
-      <span class="go" aria-hidden="true">›</span>
-    </a>
-    <a class="game dial" data-game="dial" data-min="2" data-max="10" data-short="Dial It In" href="/dial-it-in/">
-      <span class="emblem"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M6 46a26 26 0 0 1 52 0z" fill="#163246"/><path d="M32 46L20 26" stroke="#FF7A59" stroke-width="4" stroke-linecap="round"/><path d="M12 46a20 20 0 0 1 4-12" stroke="#4FA3BF" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M48 32a20 20 0 0 1 4 14" stroke="#FFB347" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="32" cy="46" r="4.5" fill="#F2F5FC"/></svg></span>
-      <div>
-        <h2>Dial It In</h2>
-        <p>One player sees a secret spot between two opposites and gives a clue. Everyone else turns the dial to guess it.</p>
-        <span class="chips"><span>2–10 players</span><span>Online rooms</span><span>vs computer</span><span>English + العربية</span></span>
-      </div>
-      <span class="go" aria-hidden="true">›</span>
-    </a>
-    <a class="game oneword" data-game="oneword" data-min="3" data-max="8" data-short="One Word Only" href="/one-word-only/">
-      <span class="emblem"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="10" y="12" width="44" height="40" rx="8" fill="#3A1C24" stroke="#FFC531" stroke-width="3"/><path d="M22 40l8-18 8 18M25 34h10" stroke="#FFC531" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-      <div>
-        <h2>One Word Only</h2>
-        <p>Everyone writes one word to help a friend guess a secret word. Matching clues are crossed out.</p>
-        <span class="chips"><span>3–8 players</span><span>Online rooms</span><span>vs computer</span><span>English + العربية</span></span>
-      </div>
-      <span class="go" aria-hidden="true">›</span>
-    </a>
-    <a class="game dama" data-game="dama" data-min="2" data-max="2" data-short="Dama" href="/dama/">
-      <span class="emblem"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="4" y="4" width="56" height="56" rx="10" fill="#B98B52"/><rect x="4" y="4" width="28" height="28" rx="10" fill="#D9B77E"/><rect x="32" y="32" width="28" height="28" rx="10" fill="#D9B77E"/><circle cx="18" cy="18" r="9" fill="#2a1d16"/><circle cx="46" cy="46" r="9" fill="#f6efe2"/></svg></span>
-      <div>
-        <h2>Dama</h2>
-        <p>The Arabic checkers. Move forward or sideways, jump to capture, and crown a flying king.</p>
-        <span class="chips"><span>2 players</span><span>Online rooms</span><span>vs computer</span></span>
-      </div>
-      <span class="go" aria-hidden="true">›</span>
-    </a>
-    <a class="game sketch" data-game="sketch" data-min="3" data-max="10" data-short="Pass the Sketch" href="/pass-the-sketch/">
-      <span class="emblem"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="8" y="8" width="48" height="48" rx="9" fill="#fff"/><path d="M16 40c6-18 10 8 16-8s10 6 16-10" stroke="#e53935" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M18 22h14" stroke="#1e88e5" stroke-width="4" stroke-linecap="round"/></svg></span>
-      <div>
-        <h2>Pass the Sketch</h2>
-        <p>The telephone game with drawings. Write, draw, guess, and watch it all go wrong.</p>
-        <span class="chips"><span>3–10 players</span><span>Online rooms</span><span>Drawing</span></span>
-      </div>
-      <span class="go" aria-hidden="true">›</span>
-    </a>
-    <a class="game hand" data-game="hand" data-min="2" data-max="4" data-short="Hand" href="/hand/">
-      <span class="emblem"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="14" y="8" width="30" height="42" rx="5" fill="#fbf8f0" stroke="#999" stroke-width="1.5" transform="rotate(-12 29 29)"/><rect x="22" y="10" width="30" height="42" rx="5" fill="#fbf8f0" stroke="#999" stroke-width="1.5" transform="rotate(10 37 31)"/><text x="31" y="38" font-size="20" font-weight="800" fill="#c62828" font-family="sans-serif">♥</text></svg></span>
-      <div>
-        <h2>Hand</h2>
-        <p>The classic Arabic rummy. Open with 51 points, add to the table, and go out first.</p>
-        <span class="chips"><span>2–4 players</span><span>Online rooms</span><span>vs computer</span><span>هاند</span></span>
-      </div>
-      <span class="go" aria-hidden="true">›</span>
-    </a>
-  </nav>
-  <div class="nores" id="nores" hidden></div>
-<script>
-/* ---- finding games: search, filters, layouts, Continue and Played lately ----
-   Works only on the cards already on this page: nothing is downloaded and nothing goes over the network.
-   It runs right after the list so the chosen layout is in place before the first paint. */
-(function () {
-  var $ = function (id) { return document.getElementById(id); };
-  var nav = document.querySelector('nav.games');
-  var cards = [].slice.call(nav.querySelectorAll('.game'));
-  var byId = {};
-  cards.forEach(function (c) { byId[c.dataset.game] = c; });
-  function getLS(k) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : null; } catch (e) { return null; } }
-  function setLS(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
-  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-
-  /* what kind of game each one is, plus extra words people might search for (English and Arabic;
-     the cards show English names only, the Arabic names live here so Arabic search still works).
-     A new game missing here still shows up, under "More games". */
-  var META = {
-    spade: ['party', 'describe words teams voice timer charades'],
-    president: ['cards', 'cards shed ranks peasant رئيس'],
-    tycoon: ['board', 'property money hotels houses bank rent dice'],
-    ludo: ['board', 'dice race tokens لودو'],
-    dominoes: ['cards', 'domino tiles دومينو'],
-    liars: ['cards', 'dice bluff liar'],
-    four: ['board', '4 connect line discs'],
-    checkers: ['board', 'draughts dama داما ضامة'],
-    dots: ['board', 'boxes lines squares pen paper'],
-    mancala: ['board', 'seeds stones pits kalah'],
-    imposter: ['party', 'spy secret word faker arabic برا السالفة جاسوس'],
-    closest: ['quiz', 'numbers guess estimate how many'],
-    codebreaker: ['puzzle', 'colours colors code logic daily'],
-    memory: ['puzzle', 'pairs cards flip remember'],
-    trivia: ['quiz', 'questions quiz knowledge اسئلة مسابقة'],
-    letters: ['quiz', 'name animal plant thing country words اسم حيوان نبات جماد بلاد'],
-    cluecards: ['quiz', 'clues words guess'],
-    draw: ['party', 'drawing sketch paint pictures رسم'],
-    eights: ['cards', 'cards suits wild'],
-    mafia: ['party', 'roles night werewolf killer detective doctor مافيا'],
-    backgammon: ['board', 'tawla dice طاولة'],
-    words: ['puzzle', 'daily word five letters كلمة اليوم'],
-    fake: ['party', 'bluff lie facts trivia إجابة مزيفة'],
-    bomb: ['quiz', 'words timer fast قنبلة القنبلة'],
-    spyteams: ['party', 'spymaster teams words clues فرق الجواسيس'],
-    defuse: ['party', 'bomb manual wires co-op coop team puzzle قنبلة'],
-    bluff: ['cards', 'cards cheat lie liar كذاب'],
-    crowd: ['party', 'think alike answers same'],
-    wallrace: ['board', 'walls maze pawn'],
-    seabattle: ['board', 'ships navy fleet سفن'],
-    reversi: ['board', 'discs flip'],
-    gomoku: ['board', 'five stones'],
-    hex: ['board', 'hexagons connect'],
-    survey: ['party', 'survey popular answers poll'],
-    dial: ['party', 'wavelength spectrum clue guess dial mind reading psychic'],
-    oneword: ['party', 'just one clue word team co-op cooperative guess كلمة'],
-    dama: ['board', 'arabic checkers draughts دامة داما dama'],
-    sketch: ['party', 'telephone drawing gartic pictionary draw chain رسم'],
-    hand: ['cards', 'rummy arabic هاند 51 meld sets runs']
-  };
-  var KINDS = [['party', 'Party'], ['cards', 'Cards & dice'], ['board', 'Board games'], ['quiz', 'Quiz & words'], ['puzzle', 'Puzzles'], ['other', 'More games']];
-  var KIND_NAME = {}, KIND_WORDS = { party: 'party group', cards: 'cards card', board: 'board', quiz: 'quiz words', puzzle: 'puzzle puzzles brain', other: '' };
-  KINDS.forEach(function (k) { KIND_NAME[k[0]] = k[1]; });
-
-  /* lower case, no accents or Arabic vowel marks, one spelling for alef / taa marbuta / yaa */
-  function norm(s) {
-    s = String(s || '').toLowerCase();
-    try { s = s.normalize('NFD'); } catch (e) {}
-    return s.replace(/[̀-ًͯ-ٰٟـ]/g, '').replace(/[آأإٱ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي')
-      .replace(/&/g, ' and ').replace(/[^0-9a-zء-ي]+/g, ' ').trim();
-  }
-
-  cards.forEach(function (c) {
-    var m = META[c.dataset.game] || ['other', ''];
-    c._kind = KIND_NAME[m[0]] ? m[0] : 'other';
-    var h = c.querySelector('h2').textContent, p = c.querySelector('p'), ch = c.querySelector('.chips');
-    var chips = ch ? [].map.call(ch.children, function (s) { return s.textContent; }).join(' ') : '';
-    c._name = norm(h + ' ' + (c.dataset.short || ''));
-    c._txt = ' ' + norm([h, c.dataset.short, p ? p.textContent : '', chips, m[1], KIND_WORDS[c._kind]].join(' ')) + ' ';
-    if (/ arabic |العربيه/.test(c._txt)) c._txt += 'arabic عربي ';   /* "arabic" and "عربي" find every game that has Arabic */
-    c._cmp = c._txt.replace(/ /g, '');
-    c._solo = (+c.dataset.min || 2) <= 1 || /vs computer|daily/i.test(chips);
-  });
-
-  /* ---- layouts: a = big cards in the usual order, b = grid, c = list (b and c are grouped by kind) ---- */
-  var look = (document.documentElement.className.match(/look-([abc])/) || [])[1] || 'a';
-  var shelves = {};
-  KINDS.forEach(function (k) {
-    var s = document.createElement('section');
-    s.className = 'shelf';
-    s.innerHTML = '<p class="shelf-h" role="heading" aria-level="2">' + esc(k[1]) + ' <small></small></p><div class="shelf-list"></div>';
-    shelves[k[0]] = s;
-  });
-  function layout() {
-    if (look === 'a') {
-      cards.forEach(function (c) { nav.appendChild(c); });
-      KINDS.forEach(function (k) { var s = shelves[k[0]]; if (s.parentNode) s.parentNode.removeChild(s); });
-    } else {
-      KINDS.forEach(function (k) { nav.appendChild(shelves[k[0]]); });
-      cards.forEach(function (c) { shelves[c._kind].lastChild.appendChild(c); });
-    }
-    [].forEach.call(document.querySelectorAll('.views button'), function (b) { b.setAttribute('aria-pressed', String(b.dataset.look === look)); });
-  }
-
-  /* ---- search and filters ---- */
-  var kind = 'all';
-  function fits(c, n) {
-    if (!n) return true;
-    if (n === 1) return c._solo;
-    var lo = +c.dataset.min || 1, hi = +c.dataset.max || 99;
-    return n >= 9 ? hi >= 9 : lo <= n && n <= hi;
-  }
-  /* English words match from the start of a word ("ace" does not find "place"); Arabic matches anywhere,
-     so "سالفة" finds "السالفة"; long words also match with the spaces taken out ("fourinarow") */
-  function has(c, t) {
-    if (/[ء-ي]/.test(t) ? c._txt.indexOf(t) >= 0 : c._txt.indexOf(' ' + t) >= 0) return true;
-    return t.length >= 5 && c._cmp.indexOf(t) >= 0;
-  }
-  function apply() {
-    var raw = $('q').value, toks = norm(raw).split(' ').filter(Boolean), n = +$('who').value, shown = 0;
-    cards.forEach(function (c) {
-      var ok = (kind === 'all' || c._kind === kind) && fits(c, n) &&
-        toks.every(function (t) { return has(c, t); });
-      c.hidden = !ok;
-      if (ok) shown++;
-    });
-    KINDS.forEach(function (k) {
-      var s = shelves[k[0]], v = s.querySelectorAll('.game:not([hidden])').length;
-      s.hidden = !v;
-      s.querySelector('small').textContent = v;
-    });
-    var filtering = !!(toks.length || n || kind !== 'all');
-    $('quick').hidden = filtering;
-    $('recent').hidden = filtering || !$('recentRow').children.length;
-    $('qClear').hidden = !raw;
-    $('count').textContent = filtering ? shown + ' of ' + cards.length + ' games' : cards.length + ' games';
-    noResults(shown, toks, raw, n);
-  }
-  /* nothing found: offer the closest names (catches typos like "ludu" or "chekers") */
-  function pairs(s) { var o = {}; for (var i = 0; i < s.length - 1; i++) { var b = s.substr(i, 2); o[b] = (o[b] || 0) + 1; } return o; }
-  function like(a, b) {
-    if (a.length < 2 || b.length < 2) return 0;
-    var A = pairs(a), B = pairs(b), same = 0;
-    for (var k in A) if (B[k]) same += Math.min(A[k], B[k]);
-    return 2 * same / (a.length + b.length - 2);
-  }
-  function noResults(shown, toks, raw, n) {
-    var box = $('nores');
-    if (shown) { box.hidden = true; box.innerHTML = ''; return; }
-    var q = toks.join(''), sugg = [];
-    if (q.length >= 2) {
-      sugg = cards.map(function (c) {
-        var best = like(q, c._name.replace(/ /g, ''));
-        c._name.split(' ').forEach(function (w) { if (w.length >= 3) best = Math.max(best, like(q, w)); });
-        return { c: c, s: best };
-      }).filter(function (x) { return x.s >= 0.4; }).sort(function (a, b) { return b.s - a.s; }).slice(0, 3);
-    }
-    box.innerHTML = '<p>' + (raw.trim() ? 'No game matches &ldquo;' + esc(raw.trim()) + '&rdquo;' + (n || kind !== 'all' ? ' with these filters' : '') + '.' : 'No game fits these filters.') + '</p>' +
-      (sugg.length ? '<p class="label">Did you mean</p><div class="sugg">' + sugg.map(function (x) {
-        return '<a href="' + esc(x.c.getAttribute('href')) + '" data-open="' + esc(x.c.dataset.game) + '">' + esc(x.c.dataset.short || x.c.querySelector('h2').textContent) + '</a>';
-      }).join('') + '</div>' : '') +
-      '<button type="button" id="noresClear">Show all games</button>';
-    box.hidden = false;
-  }
-  /* after a filter change, bring the top of the results up under the search bar */
-  function toResults() {
-    var bar = $('count').parentNode.getBoundingClientRect(), fh = $('finder').offsetHeight;
-    if (bar.top < fh) window.scrollBy(0, bar.top - fh - 6);
-  }
-  function setKind(k) {
-    kind = k;
-    [].forEach.call($('kinds').querySelectorAll('button'), function (b) { b.setAttribute('aria-pressed', String(b.dataset.kind === k)); });
-  }
-  function resetAll() { $('q').value = ''; $('who').value = '0'; setKind('all'); apply(); toResults(); }
-
-  $('q').addEventListener('input', function () { apply(); toResults(); });
-  $('q').addEventListener('keydown', function (e) {
-    if (e.key === 'Enter') {
-      var vis = cards.filter(function (c) { return !c.hidden; });
-      if (vis.length === 1 && $('q').value.trim()) vis[0].click();
-      else $('q').blur();   /* closes the phone keyboard so the results show */
-    } else if (e.key === 'Escape' && $('q').value) { e.stopPropagation(); $('q').value = ''; apply(); }
-  });
-  $('qClear').addEventListener('click', function () { $('q').value = ''; apply(); $('q').focus(); });
-  $('who').addEventListener('change', function () { apply(); toResults(); });
-  $('kinds').addEventListener('click', function (e) {
-    var b = e.target.closest('button[data-kind]'); if (!b) return;
-    setKind(b.dataset.kind === kind && kind !== 'all' ? 'all' : b.dataset.kind);   /* tap a chosen kind again to go back to All */
-    apply(); toResults();
-  });
-  $('nores').addEventListener('click', function (e) { if (e.target.closest('#noresClear')) resetAll(); });
-  document.querySelector('.views').addEventListener('click', function (e) {
-    var b = e.target.closest('button[data-look]'); if (!b || b.dataset.look === look) return;
-    look = b.dataset.look;
-    document.documentElement.className = 'look-' + look;
-    try { localStorage.setItem('hub-look', look); } catch (err) {}
-    layout(); apply();
-  });
-  /* "/" jumps to the search box on a computer */
-  document.addEventListener('keydown', function (e) {
-    var t = (document.activeElement || {}).tagName || '';
-    if (e.key === '/' && !/^(INPUT|TEXTAREA|SELECT)$/.test(t) && $('wheelModal').hidden && $('nightModal').hidden) { e.preventDefault(); $('q').focus(); }
-  });
-  /* the wheel starts with the same player count as the filter */
-  document.addEventListener('click', function (e) {
-    if (!e.target.closest || !e.target.closest('#spinOpen')) return;
-    var n = +$('who').value;
-    if (n) $('wheelPlayers').value = String(n >= 9 ? 10 : n === 7 ? 8 : n);
-  }, true);
-
-  /* ---- Continue: rooms and games you left (closed tab, crash, flat battery) ----
-     Reads the saves each game already keeps on this phone. Hosts: the game's own 3 hour reopen window.
-     Joined rooms: only if that game was open in the last 3 hours. Games against the computer: 14 days. */
-  var PFX = { president: 'pp', ludo: 'ld', dominoes: 'dm', liars: 'lq', four: 'fr', checkers: 'ck', dots: 'db', mancala: 'mc', imposter: 'im', closest: 'cg', codebreaker: 'cb', memory: 'mm', trivia: 'tv', letters: 'lg', cluecards: 'cc', draw: 'dg', eights: 'ce', mafia: 'mf', backgammon: 'bg', words: 'wg', fake: 'fa', bomb: 'wb', spyteams: 'st', defuse: 'df', bluff: 'bl', crowd: 'mt', wallrace: 'wr', seabattle: 'sb', reversi: 'rv', gomoku: 'gk', hex: 'hx', survey: 'sv', dial: 'di', oneword: 'ow', dama: 'dq', sketch: 'ps', hand: 'hd' };
-  var HOUR = 36e5, DONE = { lobby: 1, over: 1, end: 1, gameover: 1 };
-  function ago(t) {
-    var m = Math.round((Date.now() - t) / 6e4);
-    if (m < 2) return 'just now';
-    if (m < 60) return m + ' min ago';
-    var h = Math.round(m / 60);
-    if (h < 24) return h + ' h ago';
-    var d = Math.round(h / 24);
-    return d === 1 ? 'yesterday' : d + ' days ago';
-  }
-  function colors(c) { var s = getComputedStyle(c); return '--c1:' + s.getPropertyValue('--c1').trim() + ';--c2:' + s.getPropertyValue('--c2').trim(); }
-  function emblem(c) { var s = c.querySelector('.emblem svg'); return s ? s.outerHTML : ''; }
-  var resumeShown = {};
-  function renderResume() {
-    var now = Date.now(), rec = getLS('gn-recent') || {}, hide = getLS('hub-hide') || {}, out = [];
-    var night = getLS('gn-night'), nightView = getLS('gn-night-view'), nightCode = '';
-    if (night && night.code && rec.night && now - rec.night < 6 * HOUR && !(nightView && nightView.over) && !(hide.night >= rec.night)) {
-      nightCode = night.code;
-      out.push({ id: 'night', t: rec.night, what: 'Night ' + night.code });
-    }
-    Object.keys(PFX).forEach(function (id) {
-      var c = byId[id]; if (!c) return;
-      var p = PFX[id], t = +rec[id] || 0, it = null;
-      var h = getLS(p + '-host');
-      if (h && h.code && h.ts && now - h.ts < 3 * HOUR) it = { id: id, t: h.ts, code: h.code, what: 'Your room ' + h.code };
-      else if (t && now - t < 3 * HOUR) { var g = getLS(p + '-guest'); if (g && g.code) it = { id: id, t: t, code: g.code, what: 'Room ' + g.code }; }
-      if (!it && t && now - t < 14 * 24 * HOUR) { var s = getLS(p + '-solo'); if (s && s.v && s.phase && !DONE[s.phase]) it = { id: id, t: t, code: '', what: 'Game vs computer' }; }
-      if (it && it.code && it.code === nightCode) it = null;   /* that room belongs to the Game Night above */
-      if (it && !(hide[id] >= it.t)) out.push(it);
-    });
-    out.sort(function (a, b) { return b.t - a.t; });
-    out = out.slice(0, 3);
-    resumeShown = {};
-    $('resumeList').innerHTML = out.map(function (it) {
-      resumeShown[it.id] = it.t;
-      var c = byId[it.id], name, href, style, em;
-      if (it.id === 'night') { name = 'Game Night'; href = '#'; style = '--c1:#F2B33D;--c2:#C2373C'; em = $('nightOpen').querySelector('svg').outerHTML; }
-      else { name = c.dataset.short || c.querySelector('h2').textContent; href = c.getAttribute('href') + (it.code ? '#' + it.code : ''); style = colors(c); em = emblem(c); }
-      return '<div class="resume-item" style="' + style + '"><a href="' + esc(href) + '" data-open="' + it.id + '"><span class="em">' + em + '</span><span><b>' + esc(name) + '</b><small>' + esc(it.what) + ' · ' + ago(it.t) + '</small></span><span class="cta">Continue</span></a>' +
-        '<button class="resume-x" type="button" data-hide="' + it.id + '" aria-label="Remove ' + esc(name) + ' from this list">×</button></div>';
-    }).join('');
-    $('resume').hidden = !out.length;
-  }
-  $('resumeList').addEventListener('click', function (e) {
-    var x = e.target.closest('[data-hide]');
-    if (x) {
-      var hide = getLS('hub-hide') || {};
-      hide[x.dataset.hide] = resumeShown[x.dataset.hide] || Date.now();
-      setLS('hub-hide', hide);
-      renderResume(); renderRecent(); apply();
-      return;
-    }
-    var a = e.target.closest('a[data-open="night"]');
-    if (a) { e.preventDefault(); $('nightResume').click(); }   /* same as "Back to your Game Night" in the Game Night box */
-  });
-
-  /* ---- Played lately: games opened from here or played on this phone in the last 30 days ---- */
-  function renderRecent() {
-    var now = Date.now(), seen = {}, rec = getLS('gn-recent') || {}, opened = getLS('hub-opened') || {};
-    [rec, opened].forEach(function (m) { for (var k in m) if (byId[k] && +m[k] > (seen[k] || 0)) seen[k] = +m[k]; });
-    var ids = Object.keys(seen).filter(function (k) { return now - seen[k] < 30 * 24 * HOUR && !resumeShown[k]; })
-      .sort(function (a, b) { return seen[b] - seen[a]; }).slice(0, 6);
-    $('recentRow').innerHTML = ids.map(function (id) {
-      var c = byId[id];
-      return '<a href="' + esc(c.getAttribute('href')) + '" data-open="' + id + '" style="' + colors(c) + '"><span class="dot">' + emblem(c) + '</span>' + esc(c.dataset.short || c.querySelector('h2').textContent) + '</a>';
-    }).join('');
-    $('recent').hidden = !ids.length;
-  }
-  /* remember games opened from this page (for Played lately) */
-  document.addEventListener('click', function (e) {
-    var a = e.target.closest && e.target.closest('a[data-game], a[data-open]');
-    if (!a) return;
-    var id = a.dataset.game || a.dataset.open;
-    if (!byId[id]) return;
-    var o = getLS('hub-opened') || {};
-    o[id] = Date.now();
-    setLS('hub-opened', o);
-  });
-
-  layout();
-  renderResume();
-  renderRecent();
-  apply();
-  /* coming back with the Back button: refresh what can be continued */
-  addEventListener('pageshow', function (e) { if (e.persisted) { renderResume(); renderRecent(); apply(); } });
-})();
-</script>
-
-  <p class="extra">No internet? Any game you have opened once on this phone still works against the computer (Imposter works passing one phone), and <a href="/spade-and-speak/play/">Spade &amp; Speak on one phone</a> works offline too.</p>
-
-  <footer>Have a room code? Open the game and type it in.</footer>
+  <h1>Game Night</h1>
+  <p class="tag">Everyone plays on their own phone.</p>
+  <div id="cont"></div>
+  <a class="big" href="#games">Choose a game</a>
+  <button class="big alt" type="button" data-act="join">Join friends</button>
+  <div class="low"><button type="button" id="roll">Pick for me</button><button type="button" data-act="night">Plan a Game Night</button></div>
 </main>
+<main id="list" hidden>
+  <div class="hd"><a id="up" href="#" aria-label="Back">‹</a><h2 id="lt"></h2><select id="who" aria-label="How many players"><option value="0">Players</option><option value="1">Just me</option><option value="2">2 players</option><option value="3">3 players</option><option value="4">4 players</option><option value="5">5 players</option><option value="6">6 players</option><option value="7">7 players</option><option value="8">8 players</option><option value="9">9 or more</option></select></div>
+  <input id="q" type="search" placeholder="Search games" aria-label="Search games" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
+  <div id="res" aria-live="polite"></div>
+  <p class="foot">No internet? Any game you have opened once still works against the computer, and <a href="/spade-and-speak/play/">Spade &amp; Speak on one phone</a> does too.</p>
+</main>
+<div class="sheet" id="pickSheet" hidden><div class="in" role="dialog" aria-modal="true" aria-label="Your game" id="pickIn"></div></div>
+<noscript><p>Game Night needs JavaScript for its menu. All the games:</p><ul><li><a href="/spade-and-speak/">Spade &amp; Speak</a></li><li><a href="/president-and-peasant/">President &amp; Peasant</a></li><li><a href="/grand-tour-tycoon/">Grand Tour Tycoon</a></li><li><a href="/ludo/">Ludo</a></li><li><a href="/dominoes/">Dominoes</a></li><li><a href="/liars-dice/">Liar's Dice</a></li><li><a href="/four-in-a-row/">Four in a Row</a></li><li><a href="/checkers/">Checkers</a></li><li><a href="/dots-and-boxes/">Dots and Boxes</a></li><li><a href="/mancala/">Mancala</a></li><li><a href="/imposter/">Imposter</a></li><li><a href="/closest-guess/">Closest Guess</a></li><li><a href="/code-breaker/">Code Breaker</a></li><li><a href="/memory-match/">Memory Match</a></li><li><a href="/trivia/">Trivia</a></li><li><a href="/letter-game/">Letter Game</a></li><li><a href="/clue-cards/">Clue Cards</a></li><li><a href="/draw-guess/">Draw &amp; Guess</a></li><li><a href="/crazy-eights/">Crazy Eights</a></li><li><a href="/mafia/">Mafia</a></li><li><a href="/backgammon/">Backgammon</a></li><li><a href="/word-guess/">Word Guess</a></li><li><a href="/fake-answers/">Fake Answers</a></li><li><a href="/word-bomb/">Word Bomb</a></li><li><a href="/spy-teams/">Spy Teams</a></li><li><a href="/defuse/">Defuse</a></li><li><a href="/bluff/">Bluff</a></li><li><a href="/match-the-crowd/">Match the Crowd</a></li><li><a href="/wall-race/">Wall Race</a></li><li><a href="/sea-battle/">Sea Battle</a></li><li><a href="/reversi/">Reversi</a></li><li><a href="/gomoku/">Gomoku</a></li><li><a href="/hex/">Hex</a></li><li><a href="/survey-showdown/">Survey Showdown</a></li><li><a href="/dial-it-in/">Dial It In</a></li><li><a href="/one-word-only/">One Word Only</a></li><li><a href="/dama/">Dama</a></li><li><a href="/pass-the-sketch/">Pass the Sketch</a></li><li><a href="/hand/">Hand</a></li></ul></noscript>
+<div class="sheet" id="joinSheet" hidden><div class="in" role="dialog" aria-modal="true" aria-labelledby="jt">
+  <div class="top"><h2 id="jt">Join friends</h2><button type="button" data-close>Close</button></div>
+  <input id="jc" class="code" maxlength="5" placeholder="CODE" aria-label="Code from your friend" autocomplete="off" autocapitalize="characters" spellcheck="false">
+  <p class="msg" id="jm" aria-live="polite"></p>
+  <div class="jg" id="jg"></div>
+</div></div>
+<div class="sheet" id="nightSheet" hidden><div class="in" role="dialog" aria-modal="true" aria-labelledby="nt">
+  <div class="top"><h2 id="nt">Game Night</h2><button type="button" id="nightClose" data-close>Close</button></div>
+  <p class="msg">Pick a few games and play them back to back in one room. Points add up all night.</p>
+  <button type="button" class="go" id="nightResume" hidden>Back to your Game Night</button>
+  <div class="tabs" role="tablist"><button type="button" role="tab" id="tab-host" data-tab="host">Host a night</button><button type="button" role="tab" id="tab-join" data-tab="join">Join a night</button></div>
+  <label for="nightName">Your name</label><input id="nightName" maxlength="14" autocomplete="nickname" placeholder="Type your name">
+  <div id="pane-host">
+    <div class="tabs four"><button type="button" data-preset="party">Party mix</button><button type="button" data-preset="brain">Brain night</button><button type="button" data-preset="classic">Classics</button><button type="button" data-preset="clear">Clear</button></div>
+    <ol id="nightOrder"></ol>
+    <p class="msg" id="hostMsg" aria-live="polite"></p>
+    <button type="button" class="go" id="nightStart">Start the night</button>
+    <div id="nightGames"></div>
+  </div>
+  <div id="pane-join" hidden>
+    <label for="nightCode">Night code</label><input id="nightCode" class="code" maxlength="4" placeholder="CODE" autocomplete="off" autocapitalize="characters" spellcheck="false">
+    <p class="msg" id="joinMsg" aria-live="polite"></p>
+    <button type="button" class="go" id="nightJoin">Join</button>
+  </div>
+</div></div>
 <script>
 (function () {
-  /* games skip their jump to this page for the rest of this tab's visit */
-  try { sessionStorage.setItem('hub-seen', '1'); } catch (e) {}
+var PREVIEW = 0, BASE = PREVIEW ? 'https://libyan11.github.io' : '';
+var $ = function (id) { return document.getElementById(id); };
+function getLS(k) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : null; } catch (e) { return null; } }
+function setLS(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
+try { sessionStorage.setItem('hub-seen', '1'); } catch (e) {} /* games skip their jump to this page for the rest of the visit */
 
-  var names = { spade: 'Spade & Speak', president: 'President & Peasant', tycoon: 'Grand Tour Tycoon' };
-  var from = (location.search.match(/[?&]from=([a-z]+)/) || [])[1];
-  if (from && names[from]) {
-    var card = document.querySelector('[data-game="' + from + '"]');
-    var note = document.getElementById('cameNote');
-    card.classList.add('came');
-    note.innerHTML = names[from] + ' now lives here with our other games. <a href="' + card.getAttribute('href') + '">Keep playing ' + names[from] + ' ›</a>';
-    note.classList.add('on');
-    history.replaceState(null, '', location.pathname);
-  }
+/* one line per game: id, name, short name, address, fewest and most players, kind, one-liner, two colours, search words (Arabic too), chips, save prefix, icon */
+var games = [
+["spade","Spade & Speak",0,"spade-and-speak",4,12,"party","Describe the word before the 30 seconds run out. Team party game.","6A4BEA","3E28A6","describe words teams voice timer charades","2–6 teams|Online rooms|Voice chat",0,40,"<path fill=\"#fff\" d=\"M20 4C14 12 6 16 6 23a7 7 0 0 0 12 5l-2 8h8l-2-8a7 7 0 0 0 12-5c0-7-8-11-14-19z\"/>"],
+["president","President & Peasant","President","president-and-peasant",2,8,"cards","Get rid of your cards first and become President. 2 is high, 6s are wild.","1C5C50","0A2925","cards shed ranks peasant رئيس","2–8 players|Online rooms|vs computer","pp",40,"<path fill=\"#E8C468\" d=\"M6 30l3-17 7 8 4-11 4 11 7-8 3 17z\"/><rect x=\"6\" y=\"31\" width=\"28\" height=\"4\" rx=\"1.5\" fill=\"#E8C468\"/>"],
+["tycoon","Grand Tour Tycoon","Tycoon","grand-tour-tycoon",2,8,"board","Buy property, build hotels and bankrupt your friends.","2D50B5","172C6B","property money hotels houses bank rent dice","2–8 players|Online rooms|Pass and play",0,40,"<rect x=\"7\" y=\"17\" width=\"9\" height=\"16\" rx=\"1\" fill=\"#fff\"/><rect x=\"18\" y=\"9\" width=\"15\" height=\"24\" rx=\"1\" fill=\"#fff\"/><g fill=\"#2D50B5\"><rect x=\"21\" y=\"13\" width=\"3\" height=\"3\"/><rect x=\"27\" y=\"13\" width=\"3\" height=\"3\"/><rect x=\"21\" y=\"19\" width=\"3\" height=\"3\"/><rect x=\"27\" y=\"19\" width=\"3\" height=\"3\"/><rect x=\"10\" y=\"21\" width=\"3\" height=\"3\"/><rect x=\"10\" y=\"27\" width=\"3\" height=\"3\"/></g>"],
+["ludo","Ludo",0,"ludo",2,4,"board","Roll a 6 to come out, race your four tokens home, capture your friends.","C2373C","6E1C2A","dice race tokens لودو","2–4 players|Online rooms|vs computer","ld",40,"<rect x=\"5\" y=\"5\" width=\"14\" height=\"14\" rx=\"3\" fill=\"#E5484D\" stroke=\"#fff\" stroke-width=\"2\"/><rect x=\"21\" y=\"5\" width=\"14\" height=\"14\" rx=\"3\" fill=\"#2FA46B\" stroke=\"#fff\" stroke-width=\"2\"/><rect x=\"5\" y=\"21\" width=\"14\" height=\"14\" rx=\"3\" fill=\"#3C7BF0\" stroke=\"#fff\" stroke-width=\"2\"/><rect x=\"21\" y=\"21\" width=\"14\" height=\"14\" rx=\"3\" fill=\"#F2B705\" stroke=\"#fff\" stroke-width=\"2\"/>"],
+["dominoes","Dominoes",0,"dominoes",2,4,"cards","Match the ends and play out your tiles first. Draw or Block game, first to 100.","7A5236","3A2416","domino tiles دومينو","2–4 players|Online rooms|vs computer","dm",40,"<rect x=\"12\" y=\"3\" width=\"16\" height=\"34\" rx=\"3\" fill=\"#FBF7EE\"/><path d=\"M13 20h14\" stroke=\"#B9A98F\" stroke-width=\"1.5\"/><circle cx=\"20\" cy=\"11.5\" r=\"2.2\" fill=\"#1E1712\"/><circle cx=\"16\" cy=\"25\" r=\"2.2\" fill=\"#1E1712\"/><circle cx=\"24\" cy=\"32\" r=\"2.2\" fill=\"#1E1712\"/>"],
+["liars","Liar's Dice",0,"liars-dice",2,6,"cards","Hide your dice, bid on everyone's, and call “Liar!” on the bluffers.","1F5560","0E262B","dice bluff liar","2–6 players|Online rooms|vs computer","lq",40,"<rect x=\"6\" y=\"6\" width=\"28\" height=\"28\" rx=\"7\" fill=\"#FFFDF7\"/><circle cx=\"14\" cy=\"14\" r=\"3\" fill=\"#FF5A5F\"/><circle cx=\"20\" cy=\"20\" r=\"3\" fill=\"#1B1B22\"/><circle cx=\"26\" cy=\"26\" r=\"3\" fill=\"#1B1B22\"/>"],
+["four","Four in a Row",0,"four-in-a-row",2,2,"board","Drop discs and line up four before your opponent. Quick brain game.","2D5BD8","172A6E","4 connect line discs","2 players|Online rooms|vs computer","fr",40,"<circle cx=\"13\" cy=\"13\" r=\"6\" fill=\"#F2484F\"/><circle cx=\"27\" cy=\"13\" r=\"6\" fill=\"#F7C531\"/><circle cx=\"13\" cy=\"27\" r=\"6\" fill=\"#F7C531\"/><circle cx=\"27\" cy=\"27\" r=\"6\" fill=\"#F2484F\"/>"],
+["checkers","Checkers",0,"checkers",2,2,"board","Jump, capture and crown kings. Classic brain game for two.","8A5A3B","3A2416","draughts dama داما ضامة","2 players|Online rooms|vs computer","ck",40,"<circle cx=\"15\" cy=\"15\" r=\"8\" fill=\"#D9423A\" stroke=\"#fff\" stroke-width=\"1.5\"/><circle cx=\"25\" cy=\"25\" r=\"8\" fill=\"#2C2A31\" stroke=\"#fff\" stroke-width=\"1.5\"/>"],
+["dots","Dots and Boxes","Dots & Boxes","dots-and-boxes",2,4,"board","Join the dots, close boxes, steal the long chains. Easy to learn, hard to master.","5B4A86","2A2140","boxes lines squares pen paper","2–4 players|Online rooms|vs computer","db",40,"<rect x=\"8\" y=\"8\" width=\"12\" height=\"12\" fill=\"#F2545B\" opacity=\".4\"/><path d=\"M8 8h12v12H8z\" fill=\"none\" stroke=\"#F2545B\" stroke-width=\"2.5\" stroke-linecap=\"round\"/><path d=\"M20 8h12M32 8v12\" stroke=\"#2FA9E0\" stroke-width=\"2.5\" stroke-linecap=\"round\"/><g fill=\"#fff\"><circle cx=\"8\" cy=\"8\" r=\"2.2\"/><circle cx=\"20\" cy=\"8\" r=\"2.2\"/><circle cx=\"32\" cy=\"8\" r=\"2.2\"/><circle cx=\"8\" cy=\"20\" r=\"2.2\"/><circle cx=\"20\" cy=\"20\" r=\"2.2\"/><circle cx=\"32\" cy=\"20\" r=\"2.2\"/><circle cx=\"8\" cy=\"32\" r=\"2.2\"/><circle cx=\"20\" cy=\"32\" r=\"2.2\"/><circle cx=\"32\" cy=\"32\" r=\"2.2\"/></g>"],
+["mancala","Mancala",0,"mancala",2,2,"board","Sow seeds, steal from empty pits, fill your store. Ancient strategy game.","9A6236","4A2A13","seeds stones pits kalah","2 players|Online rooms|vs computer","mc",40,"<rect x=\"3\" y=\"11\" width=\"34\" height=\"18\" rx=\"9\" fill=\"#6B3F1E\"/><circle cx=\"13\" cy=\"20\" r=\"5\" fill=\"#2E1A0B\"/><circle cx=\"27\" cy=\"20\" r=\"5\" fill=\"#2E1A0B\"/><circle cx=\"12\" cy=\"19\" r=\"1.8\" fill=\"#E8C547\"/><circle cx=\"14.5\" cy=\"21\" r=\"1.8\" fill=\"#7BC96F\"/><circle cx=\"27\" cy=\"20\" r=\"1.8\" fill=\"#E8794C\"/>"],
+["imposter","Imposter",0,"imposter",3,10,"party","Everyone knows the secret word except one. Say one word each and vote out the faker.","C23A5B","3B1530","spy secret word faker arabic برا السالفة جاسوس","3–10 players|Online rooms|Pass one phone","im",64,"<path d=\"M6 20c8-6 18-8 26-8s18 2 26 8c0 16-6 30-26 34C12 50 6 36 6 20z\" fill=\"#FF4D6D\"/><path d=\"M14 27c3-4 9-5 13-1-3 4-9 5-13 1zM37 26c4-4 10-3 13 1-4 4-10 3-13-1z\" fill=\"#17122B\"/><path d=\"M25 41c4 3 10 3 14 0\" stroke=\"#17122B\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\"/>"],
+["closest","Closest Guess",0,"closest-guess",2,8,"quiz","How tall is the Burj Khalifa? Nobody knows exactly, so the closest guess wins.","D9780F","12244A","numbers guess estimate how many","2–8 players|Online rooms|vs computer","cg",64,"<circle cx=\"32\" cy=\"32\" r=\"28\" fill=\"#FF9F1C\"/><circle cx=\"32\" cy=\"32\" r=\"20\" fill=\"#0D1A33\"/><circle cx=\"32\" cy=\"32\" r=\"12\" fill=\"#5EE0B5\"/><circle cx=\"32\" cy=\"32\" r=\"5\" fill=\"#0D1A33\"/>"],
+["codebreaker","Code Breaker",0,"code-breaker",1,8,"puzzle","Crack the secret colour code from the clues. A new daily code, or race your friends.","1E8A55","1A1D24","colours colors code logic daily","1–8 players|Daily code|vs computer","cb",64,"<rect x=\"8\" y=\"26\" width=\"48\" height=\"32\" rx=\"8\" fill=\"#3DDC84\"/><path d=\"M20 26v-6a12 12 0 0 1 24 0v6\" stroke=\"#3DDC84\" stroke-width=\"6\" fill=\"none\"/><circle cx=\"20\" cy=\"42\" r=\"4.5\" fill=\"#FF5A5F\"/><circle cx=\"32\" cy=\"42\" r=\"4.5\" fill=\"#FFD23F\"/><circle cx=\"44\" cy=\"42\" r=\"4.5\" fill=\"#3A86FF\"/>"],
+["memory","Memory Match",0,"memory-match",1,6,"puzzle","Flip two cards, find the pairs, remember where everything is.","D9487A","3A2266","pairs cards flip remember","1–6 players|Online rooms|vs computer","mm",64,"<rect x=\"6\" y=\"12\" width=\"28\" height=\"36\" rx=\"5\" fill=\"#FF6B9A\" transform=\"rotate(-10 20 30)\"/><rect x=\"28\" y=\"14\" width=\"28\" height=\"36\" rx=\"5\" fill=\"#FFFDF8\" transform=\"rotate(8 42 32)\"/><circle cx=\"42\" cy=\"32\" r=\"6\" fill=\"#FFC93C\" transform=\"rotate(8 42 32)\"/>"],
+["trivia","Trivia",0,"trivia",1,10,"quiz","Classic quiz, Left or Right knockout, or Minefield: pick the right answers, one wrong and you're out.","6B3FD6","1B1240","questions quiz knowledge اسئلة مسابقة","1–10 players|Online rooms|vs computer","tv",64,"<rect x=\"6\" y=\"6\" width=\"52\" height=\"52\" rx=\"16\" fill=\"#FFB627\"/><text x=\"32\" y=\"45\" font-size=\"36\" font-weight=\"900\" text-anchor=\"middle\" fill=\"#1B1240\" font-family=\"Arial, sans-serif\">?</text>"],
+["letters","Letter Game",0,"letter-game",2,10,"quiz","A letter comes up: everyone fills name, animal, plant, thing, country. Shout STOP when you're done.","1E7A5E","10302A","name animal plant thing country words اسم حيوان نبات جماد بلاد","2–10 players|Arabic or English|Online rooms","lg",64,"<rect x=\"6\" y=\"6\" width=\"52\" height=\"52\" rx=\"14\" fill=\"#FFD166\"/><text x=\"32\" y=\"46\" font-size=\"34\" font-weight=\"900\" text-anchor=\"middle\" fill=\"#10302A\" font-family=\"Arial, sans-serif\">ب</text>"],
+["cluecards","Clue Cards",0,"clue-cards",2,10,"quiz","Everyone gets a secret word and writes a clue. Guess whose word each clue is about, and score when yours is guessed.","C9603A","2A1620","clues words guess","2–10 players|English or Arabic|Online rooms","cc",64,"<rect x=\"10\" y=\"6\" width=\"40\" height=\"52\" rx=\"8\" fill=\"#FFF8EC\" transform=\"rotate(-8 30 32)\"/><text x=\"31\" y=\"42\" font-size=\"28\" font-weight=\"900\" text-anchor=\"middle\" fill=\"#FF9E5E\" font-family=\"Arial, sans-serif\">?</text>"],
+["draw","Draw & Guess",0,"draw-guess",2,10,"party","Draw a secret word on your phone while everyone races to guess it. Quick guesses score more.","2F80ED","102542","drawing sketch paint pictures رسم","2–10 players|English or Arabic|Online rooms","dg",64,"<rect x=\"6\" y=\"6\" width=\"52\" height=\"52\" rx=\"12\" fill=\"#fff\"/><path d=\"M14 44c8-14 14 4 22-8s10-12 14-6\" stroke=\"#2F80ED\" stroke-width=\"5\" fill=\"none\" stroke-linecap=\"round\"/><circle cx=\"46\" cy=\"20\" r=\"5\" fill=\"#FFCB47\"/>"],
+["eights","Crazy Eights",0,"crazy-eights",2,6,"cards","Match the suit or the number, eights are wild. 2s make the next player draw, jacks skip, aces reverse.","1F7A5C","0E3B2E","cards suits wild","2–6 players|Online rooms|vs computer","ce",64,"<rect x=\"14\" y=\"6\" width=\"38\" height=\"52\" rx=\"6\" fill=\"#FFFDF7\"/><text x=\"33\" y=\"44\" font-size=\"32\" font-weight=\"900\" text-anchor=\"middle\" fill=\"#D6303A\" font-family=\"Arial, sans-serif\">8</text>"],
+["mafia","Mafia",0,"mafia",4,16,"party","Secret roles on everyone's phone. The mafia strike at night; the town votes them out by day. No narrator needed.","6B2333","14101C","roles night werewolf killer detective doctor مافيا","4–16 players|Online rooms|Party","mf",64,"<path d=\"M14 30h36l-4-10H18z\" fill=\"#E8B04A\"/><rect x=\"10\" y=\"29\" width=\"44\" height=\"5\" rx=\"2\" fill=\"#E8B04A\"/><circle cx=\"25\" cy=\"42\" r=\"4\" fill=\"#E8B04A\"/><circle cx=\"39\" cy=\"42\" r=\"4\" fill=\"#E8B04A\"/>"],
+["backgammon","Backgammon",0,"backgammon",1,2,"board","Race your checkers home, hit the blots, double the stakes. Play a friend, the computer, or two on one phone.","8A5A34","2B1A10","tawla dice طاولة","2 players|Online rooms|vs computer","bg",64,"<rect x=\"4\" y=\"10\" width=\"56\" height=\"44\" rx=\"6\" fill=\"#5B3A22\"/><path d=\"M8 14l6 18 6-18zM20 14l6 18 6-18zM34 50l6-18 6 18zM46 50l6-18 6 18z\" fill=\"#C9A27A\"/><circle cx=\"26\" cy=\"44\" r=\"5\" fill=\"#F5EFE4\"/><circle cx=\"40\" cy=\"20\" r=\"5\" fill=\"#C0392B\"/>"],
+["words","Word Guess",0,"word-guess",1,10,"puzzle","Find the hidden five-letter word in six tries. A new word every day in English and Arabic, or race your friends.","2E8C64","121826","daily word five letters كلمة اليوم","Daily word|English & Arabic|Race rooms","wg",64,"<rect x=\"4\" y=\"22\" width=\"18\" height=\"18\" rx=\"4\" fill=\"#4CC38A\"/><rect x=\"23\" y=\"22\" width=\"18\" height=\"18\" rx=\"4\" fill=\"#E8B93C\"/><rect x=\"42\" y=\"22\" width=\"18\" height=\"18\" rx=\"4\" fill=\"#3A4256\"/>"],
+["fake","Fake Answers",0,"fake-answers",2,8,"party","A strange true fact with a word missing. Write a fake answer that fools your friends, then spot the real one.","C2367A","1C0F33","bluff lie facts trivia إجابة مزيفة","2–8 players|Online rooms|English & Arabic","fa",64,"<path d=\"M6 20c8-6 18-8 26-8s18 2 26 8c0 18-10 32-26 32S6 38 6 20z\" fill=\"#FF5FA2\"/><ellipse cx=\"22\" cy=\"28\" rx=\"7\" ry=\"5\" fill=\"#1C0F33\"/><ellipse cx=\"42\" cy=\"28\" rx=\"7\" ry=\"5\" fill=\"#1C0F33\"/><path d=\"M22 41c6 4 14 4 20 0\" stroke=\"#1C0F33\" stroke-width=\"4\" fill=\"none\" stroke-linecap=\"round\"/>"],
+["bomb","Word Bomb",0,"word-bomb",2,10,"quiz","Pass the ticking bomb. Name a fruit, a country, a job… before it blows up in your hands. Last one standing wins.","D9771E","1A1410","words timer fast قنبلة القنبلة","2–10 players|Online rooms|English & Arabic","wb",120,"<circle cx=\"54\" cy=\"70\" r=\"40\" fill=\"#2A2F45\"/><circle cx=\"40\" cy=\"56\" r=\"10\" fill=\"#4A5274\"/><path d=\"M80 24c6-8 10-10 12-10\" stroke=\"#C9A27A\" stroke-width=\"5\" fill=\"none\" stroke-linecap=\"round\"/><circle cx=\"92\" cy=\"14\" r=\"8\" fill=\"#FFB020\"/>"],
+["spyteams","Spy Teams",0,"spy-teams",4,16,"party","Two teams, 25 words. Your spymaster gives one-word clues; find all your words first and dodge the trap.","B8323A","1F3F7A","spymaster teams words clues فرق الجواسيس","4–16 players|Teams|English & Arabic","st",64,"<rect x=\"6\" y=\"6\" width=\"24\" height=\"24\" rx=\"5\" fill=\"#E5484D\"/><rect x=\"34\" y=\"6\" width=\"24\" height=\"24\" rx=\"5\" fill=\"#EFE6D2\"/><rect x=\"6\" y=\"34\" width=\"24\" height=\"24\" rx=\"5\" fill=\"#EFE6D2\"/><rect x=\"34\" y=\"34\" width=\"24\" height=\"24\" rx=\"5\" fill=\"#3E8BFF\"/><circle cx=\"46\" cy=\"18\" r=\"5\" fill=\"#23201A\"/>"],
+["defuse","Defuse",0,"defuse",2,8,"party","One of you sees the bomb, everyone else holds the manual. Talk fast and cut the right wire.","5E6A41","1E2316","bomb manual wires co-op coop team puzzle قنبلة","2–8 players|Online rooms|English & Arabic","df",64,"<defs><radialGradient id=\"hbS\" cx=\".35\" cy=\".3\" r=\".85\"><stop offset=\"0\" stop-color=\"#7a7a7a\"/><stop offset=\".45\" stop-color=\"#2d2d2d\"/><stop offset=\"1\" stop-color=\"#080808\"/></radialGradient><linearGradient id=\"hbC\" x1=\"0\" x2=\"1\"><stop offset=\"0\" stop-color=\"#e2e2e2\"/><stop offset=\".5\" stop-color=\"#8c8c8c\"/><stop offset=\"1\" stop-color=\"#3f3f3f\"/></linearGradient><radialGradient id=\"hbK\"><stop offset=\"0\" stop-color=\"#fff\"/><stop offset=\".35\" stop-color=\"#FFC857\"/><stop offset=\"1\" stop-color=\"#FF6A3D\" stop-opacity=\"0\"/></radialGradient></defs><ellipse cx=\"31\" cy=\"60.5\" rx=\"17\" ry=\"3\" fill=\"#000\" opacity=\".4\"/><circle cx=\"30\" cy=\"38\" r=\"21\" fill=\"url(#hbS)\"/><ellipse cx=\"22\" cy=\"28\" rx=\"7.5\" ry=\"4.5\" fill=\"#fff\" opacity=\".3\" transform=\"rotate(-35 22 28)\"/><rect x=\"25\" y=\"9\" width=\"13\" height=\"10\" rx=\"2.5\" fill=\"url(#hbC)\" transform=\"rotate(32 31 14)\"/><path d=\"M41 11 Q50 4 55 11\" fill=\"none\" stroke=\"#e3d2b0\" stroke-width=\"3\" stroke-linecap=\"round\"/><circle cx=\"56\" cy=\"10\" r=\"7\" fill=\"url(#hbK)\"/><circle cx=\"56\" cy=\"10\" r=\"2.5\" fill=\"#fff\"/>"],
+["bluff","Bluff",0,"bluff",2,8,"cards","Put cards down face down and say what they are. Lie if you dare; get caught and the whole pile is yours.","8E2440","22080F","cards cheat lie liar كذاب","2–8 players|Online rooms|vs computer","bl",64,"<rect x=\"14\" y=\"6\" width=\"34\" height=\"48\" rx=\"5\" fill=\"#B8323A\" transform=\"rotate(-12 31 30)\"/><rect x=\"20\" y=\"10\" width=\"34\" height=\"48\" rx=\"5\" fill=\"#FFFDF7\" transform=\"rotate(10 37 34)\"/><text x=\"37\" y=\"44\" font-size=\"24\" text-anchor=\"middle\" font-family=\"Arial\" font-weight=\"bold\" fill=\"#D6303A\">?</text>"],
+["crowd","Match the Crowd",0,"match-the-crowd",2,8,"party","Name a fruit you'd bring to a picnic. Everyone answers in secret; score for every friend who wrote the same thing.","0E8A93","0B2B33","think alike answers same","2–8 players|Online rooms|vs computer|English + Arabic","mt",64,"<circle cx=\"32\" cy=\"32\" r=\"28\" fill=\"#FFC531\"/><circle cx=\"21\" cy=\"29\" r=\"6\" fill=\"#0B2B33\"/><circle cx=\"43\" cy=\"29\" r=\"6\" fill=\"#0B2B33\"/><path d=\"M10 50a11 11 0 0 1 22 0zM32 50a11 11 0 0 1 22 0z\" fill=\"#0B2B33\"/><circle cx=\"32\" cy=\"25\" r=\"7\" fill=\"#5EE0B5\"/><path d=\"M21 52a11 11 0 0 1 22 0z\" fill=\"#5EE0B5\"/>"],
+["wallrace","Wall Race",0,"wall-race",2,4,"board","Race your pawn across the board, or drop a wall to block your rivals. Think ahead, don't trap anyone completely.","3E7A5F","14201C","walls maze pawn","2–4 players|Online rooms|vs computer","wr",64,"<rect x=\"6\" y=\"6\" width=\"52\" height=\"52\" rx=\"8\" fill=\"#F2C14E\"/><rect x=\"14\" y=\"30\" width=\"36\" height=\"5\" rx=\"2\" fill=\"#14201C\"/><circle cx=\"32\" cy=\"46\" r=\"6\" fill=\"#14201C\"/><circle cx=\"20\" cy=\"18\" r=\"5\" fill=\"#fff\"/>"],
+["seabattle","Sea Battle",0,"sea-battle",2,2,"board","Hide your fleet, then take turns firing at your rival's waters. Sink every ship first.","14587C","07202E","ships navy fleet سفن","2 players|Online rooms|vs computer","sb",64,"<rect x=\"6\" y=\"6\" width=\"52\" height=\"52\" rx=\"10\" fill=\"#14587C\"/><rect x=\"12\" y=\"38\" width=\"30\" height=\"9\" rx=\"4\" fill=\"#9AA7B3\"/><rect x=\"24\" y=\"18\" width=\"9\" height=\"30\" rx=\"4\" fill=\"#9AA7B3\"/><path d=\"M42 12l10 10M52 12L42 22\" stroke=\"#FF5E5E\" stroke-width=\"4\" stroke-linecap=\"round\"/><circle cx=\"48\" cy=\"46\" r=\"4\" fill=\"#E8F4FF\"/>"],
+["reversi","Reversi",0,"reversi",2,2,"board","Trap your rival's discs between yours and flip them. Grab the corners, finish with the most.","2C7A4B","10261C","discs flip","2 players|Online rooms|vs computer","rv",64,"<rect x=\"6\" y=\"6\" width=\"52\" height=\"52\" rx=\"10\" fill=\"#2C7A4B\"/><circle cx=\"22\" cy=\"22\" r=\"10\" fill=\"#1c1c1c\"/><circle cx=\"42\" cy=\"22\" r=\"10\" fill=\"#f3efe6\"/><circle cx=\"22\" cy=\"42\" r=\"10\" fill=\"#f3efe6\"/><circle cx=\"42\" cy=\"42\" r=\"10\" fill=\"#1c1c1c\"/>"],
+["gomoku","Gomoku",0,"gomoku",2,2,"board","Be first to line up five stones in a row on a big board. Block your rival while you build.","A57A3C","2A1D12","five stones","2 players|Online rooms|vs computer","gk",64,"<rect x=\"6\" y=\"6\" width=\"52\" height=\"52\" rx=\"10\" fill=\"#C99A55\"/><path d=\"M19 6v52M32 6v52M45 6v52M6 19h52M6 32h52M6 45h52\" stroke=\"#7A5524\" stroke-width=\"2\"/><circle cx=\"19\" cy=\"19\" r=\"7\" fill=\"#1a1a1a\"/><circle cx=\"32\" cy=\"32\" r=\"7\" fill=\"#f4f0e6\"/><circle cx=\"45\" cy=\"45\" r=\"7\" fill=\"#1a1a1a\"/>"],
+["hex","Hex",0,"hex",2,2,"board","Join your two sides of the board with a chain of hexagons. There are never any draws.","3E6EB4","141A2B","hexagons connect","2 players|Online rooms|vs computer","hx",64,"<rect x=\"6\" y=\"6\" width=\"52\" height=\"52\" rx=\"10\" fill=\"#2A3558\"/><path d=\"M22 14l8 5v10l-8 5-8-5V19z\" fill=\"#E2574C\"/><path d=\"M42 30l8 5v10l-8 5-8-5V35z\" fill=\"#3E8EDE\"/><path d=\"M26 36l6 3.5V47l-6 3.5-6-3.5v-7.5z\" fill=\"#E2574C\"/>"],
+["survey","Survey Showdown",0,"survey-showdown",2,8,"party","Guess the most popular answers on a hidden survey board. Common answers score big.","7A3DB8","2A1049","survey popular answers poll","2–8 players|Online rooms|vs computer|English + Arabic","sv",64,"<rect x=\"4\" y=\"8\" width=\"56\" height=\"48\" rx=\"9\" fill=\"#5B2A8F\"/><rect x=\"10\" y=\"15\" width=\"44\" height=\"8\" rx=\"3\" fill=\"#FFC531\"/><rect x=\"10\" y=\"27\" width=\"34\" height=\"8\" rx=\"3\" fill=\"#F2F5FC\"/><rect x=\"10\" y=\"39\" width=\"24\" height=\"8\" rx=\"3\" fill=\"#A3B1D1\"/>"],
+["dial","Dial It In",0,"dial-it-in",2,10,"party","One player sees a secret spot between two opposites and gives a clue. Everyone else turns the dial to guess it.","E0674A","0F1F2E","wavelength spectrum clue guess dial mind reading psychic","2–10 players|Online rooms|vs computer|English + العربية","di",64,"<path d=\"M6 46a26 26 0 0 1 52 0z\" fill=\"#163246\"/><path d=\"M32 46L20 26\" stroke=\"#FF7A59\" stroke-width=\"4\" stroke-linecap=\"round\"/><path d=\"M12 46a20 20 0 0 1 4-12\" stroke=\"#4FA3BF\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M48 32a20 20 0 0 1 4 14\" stroke=\"#FFB347\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\"/><circle cx=\"32\" cy=\"46\" r=\"4.5\" fill=\"#F2F5FC\"/>"],
+["oneword","One Word Only",0,"one-word-only",3,8,"party","Everyone writes one word to help a friend guess a secret word. Matching clues are crossed out.","D9962B","2A1418","just one clue word team co-op cooperative guess كلمة","3–8 players|Online rooms|vs computer|English + العربية","ow",64,"<rect x=\"10\" y=\"12\" width=\"44\" height=\"40\" rx=\"8\" fill=\"#3A1C24\" stroke=\"#FFC531\" stroke-width=\"3\"/><path d=\"M22 40l8-18 8 18M25 34h10\" stroke=\"#FFC531\" stroke-width=\"3.5\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>"],
+["dama","Dama",0,"dama",2,2,"board","The Arabic checkers. Move forward or sideways, jump to capture, and crown a flying king.","A9773F","2B1D12","arabic checkers draughts دامة داما dama","2 players|Online rooms|vs computer","dq",64,"<rect x=\"4\" y=\"4\" width=\"56\" height=\"56\" rx=\"10\" fill=\"#B98B52\"/><rect x=\"4\" y=\"4\" width=\"28\" height=\"28\" rx=\"10\" fill=\"#D9B77E\"/><rect x=\"32\" y=\"32\" width=\"28\" height=\"28\" rx=\"10\" fill=\"#D9B77E\"/><circle cx=\"18\" cy=\"18\" r=\"9\" fill=\"#2a1d16\"/><circle cx=\"46\" cy=\"46\" r=\"9\" fill=\"#f6efe2\"/>"],
+["sketch","Pass the Sketch",0,"pass-the-sketch",3,10,"party","The telephone game with drawings. Write, draw, guess, and watch it all go wrong.","B04FB5","2E1A2F","telephone drawing gartic pictionary draw chain رسم","3–10 players|Online rooms|Drawing","ps",64,"<rect x=\"8\" y=\"8\" width=\"48\" height=\"48\" rx=\"9\" fill=\"#fff\"/><path d=\"M16 40c6-18 10 8 16-8s10 6 16-10\" stroke=\"#e53935\" stroke-width=\"4\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M18 22h14\" stroke=\"#1e88e5\" stroke-width=\"4\" stroke-linecap=\"round\"/>"],
+["hand","Hand",0,"hand",2,4,"cards","The classic Arabic rummy. Open with 51 points, add to the table, and go out first.","2E8B57","0F2B22","rummy arabic هاند 51 meld sets runs","2–4 players|Online rooms|vs computer|هاند","hd",64,"<rect x=\"14\" y=\"8\" width=\"30\" height=\"42\" rx=\"5\" fill=\"#fbf8f0\" stroke=\"#999\" stroke-width=\"1.5\" transform=\"rotate(-12 29 29)\"/><rect x=\"22\" y=\"10\" width=\"30\" height=\"42\" rx=\"5\" fill=\"#fbf8f0\" stroke=\"#999\" stroke-width=\"1.5\" transform=\"rotate(10 37 31)\"/><text x=\"31\" y=\"38\" font-size=\"20\" font-weight=\"800\" fill=\"#c62828\" font-family=\"sans-serif\">♥</text>"]
+].map(function (r) {
+  return { id: r[0], name: r[1], short: r[2] || r[1], href: BASE + '/' + r[3] + '/', min: r[4], max: r[5], kind: r[6], line: r[7], c1: '#' + r[8], c2: '#' + r[9], words: r[10], chips: r[11], pfx: r[12],
+    icon: '<svg viewBox="0 0 ' + r[13] + ' ' + r[13] + '" aria-hidden="true">' + r[14] + '</svg>' };
+});
+var by = {};
+games.forEach(function (g) { by[g.id] = g; g.solo = g.min <= 1 || /vs computer|daily/i.test(g.chips); g.pl = g.chips.split('|')[0].replace(' players', ''); });
+var KN = { party: 'Party', cards: 'Cards & dice', board: 'Board games', quiz: 'Quiz & words', puzzle: 'Puzzles' };
+/* one icon per kind; --k is the colour behind it */
+var KI = {
+  party: '<path d="M20 5a15 15 0 1 0 0 30 15 15 0 0 0 0-30z" fill="currentColor"/><path d="M11 21h18a9 9 0 0 1-18 0z" fill="var(--k)"/><circle cx="14.500" cy="15" r="2.200" fill="var(--k)"/><circle cx="25.500" cy="15" r="2.200" fill="var(--k)"/>',
+  cards: '<rect x="5" y="9" width="17" height="24" rx="3" transform="rotate(-12 13 21)" fill="currentColor" opacity=".55"/><rect x="16" y="7" width="18" height="26" rx="3" transform="rotate(8 25 20)" fill="currentColor"/><path d="M25 12.500c-3 4-6 5-6 8.500a3 3 0 0 0 5 2.200l-1 3.300h4l-1-3.300a3 3 0 0 0 5-2.200c0-3.500-3-4.500-6-8.500z" fill="var(--k)"/>',
+  board: '<circle cx="20" cy="11" r="6.500" fill="currentColor"/><path d="M16 15h8l4 15H12z" fill="currentColor"/><rect x="8" y="28" width="24" height="7" rx="3.500" fill="currentColor"/>',
+  quiz: '<path d="M8 5h24a4 4 0 0 1 4 4v15a4 4 0 0 1-4 4H20l-8 7v-7H8a4 4 0 0 1-4-4V9a4 4 0 0 1 4-4z" fill="currentColor"/><path d="M16.500 13.500a3.700 3.700 0 1 1 5 3.400c-1 .5-1.500 1-1.500 2.100" stroke="var(--k)" stroke-width="2.600" fill="none" stroke-linecap="round"/><circle cx="20" cy="23" r="1.700" fill="var(--k)"/>',
+  puzzle: '<path d="M7 13h8a4.500 4.500 0 1 1 9 0h8v7a4.500 4.500 0 1 1 0 9v6H7v-7a4.500 4.500 0 1 0 0-8z" fill="currentColor"/>'
+};
+function kindIcon(k) { return '<svg viewBox="0 0 40 40" aria-hidden="true">' + KI[k] + '</svg>'; }
+function inKind(k) { return games.filter(function (g) { return g.kind === k; }); }
+function fits(g, n) { return !n || (n === 1 ? g.solo : n >= 9 ? g.max >= 9 : g.min <= n && n <= g.max); }
 
-  /* Warm a game's page when a mouse rests on it or the keyboard lands on it, so it opens a little faster.
-     Not on touch: on a phone every scroll starts with a touch, which used to download games nobody picked.
-     Never on slow or data-saver connections, where extra downloads would slow down the game you do pick. */
-  var warmed = {}, hoverT = 0;
-  var conn = navigator.connection || {};
-  var slowNet = !!conn.saveData || /(^|-)2g$|^3g$/.test(conn.effectiveType || '');
-  function linkOf(e) { return e.target.closest && e.target.closest('a[href^="/"]'); }
-  function warm(a) {
-    if (slowNet || !a) return;
-    var href = a.getAttribute('href').split('#')[0];
-    if (warmed[href]) return;
-    warmed[href] = 1;
-    try { fetch(href, { credentials: 'same-origin', priority: 'low' }).catch(function () {}); } catch (err) {}
-  }
-  document.addEventListener('pointerover', function (e) {
-    if (e.pointerType !== 'mouse') return;
-    var a = linkOf(e);
-    clearTimeout(hoverT);
-    if (a) hoverT = setTimeout(function () { warm(a); }, 150);
-  }, { passive: true });
-  document.addEventListener('pointerdown', function (e) { if (e.pointerType === 'mouse') warm(linkOf(e)); }, { passive: true });
-  document.addEventListener('focusin', function (e) { warm(linkOf(e)); });
+/* ---- search: English and Arabic, word starts, closest names for typos (same rules as before; the word lists are only built on the first search) ---- */
+function norm(s) {
+  s = String(s || '').toLowerCase();
+  try { s = s.normalize('NFD'); } catch (e) {}
+  return s.replace(/[\u0300-\u036f\u064b-\u065f\u0670\u0640]/g, '').replace(/[آأإٱ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/&/g, ' and ').replace(/[^0-9a-zء-ي]+/g, ' ').trim();
+}
+function prep(g) {
+  if (g.txt) return g;
+  g.key = norm(g.name + ' ' + g.short);
+  g.txt = ' ' + norm([g.name, g.short, g.line, g.chips, g.words, g.kind, KN[g.kind]].join(' ')) + ' ';
+  if (/ arabic |العربيه/.test(g.txt)) g.txt += 'arabic عربي ';
+  g.cmp = g.txt.replace(/ /g, '');
+  return g;
+}
+function find(q, n, kind) {
+  var t = norm(q).split(' ').filter(Boolean);
+  return games.filter(function (g) {
+    if ((kind && g.kind !== kind) || !fits(g, n)) return false;
+    prep(g);
+    return t.every(function (w) { return g.txt.indexOf((/[ء-ي]/.test(w) ? '' : ' ') + w) >= 0 || (w.length >= 5 && g.cmp.indexOf(w) >= 0); });
+  });
+}
+function like(a, b) {
+  if (a.length < 2 || b.length < 2) return 0;
+  var A = {}, same = 0, i, p;
+  for (i = 0; i < a.length - 1; i++) { p = a.substr(i, 2); A[p] = (A[p] || 0) + 1; }
+  for (i = 0; i < b.length - 1; i++) { p = b.substr(i, 2); if (A[p] > 0) { A[p]--; same++; } }
+  return 2 * same / (a.length + b.length - 2);
+}
+function nearest(q) {
+  q = norm(q).replace(/ /g, '');
+  return q.length < 2 ? [] : games.map(function (g) {
+    var s = like(q, prep(g).key.replace(/ /g, ''));
+    g.key.split(' ').forEach(function (w) { if (w.length > 2) s = Math.max(s, like(q, w)); });
+    return { g: g, s: s };
+  }).filter(function (x) { return x.s >= .4; }).sort(function (a, b) { return b.s - a.s; }).slice(0, 3).map(function (x) { return x.g; });
+}
 
-  /* ---- the wheel: built from the game cards on this page, so new games join it on their own ---- */
-  var $ = function (id) { return document.getElementById(id); };
-  var cards = Array.prototype.slice.call(document.querySelectorAll('.games .game'));
-  var games = cards.map(function (c) {
-    return { id: c.dataset.game, name: c.querySelector('h2').textContent, short: c.dataset.short || c.querySelector('h2').textContent,
-      href: c.getAttribute('href'), min: +c.dataset.min || 1, max: +c.dataset.max || 99, color: getComputedStyle(c).getPropertyValue('--c1').trim() || '#555' };
+/* after the screen has been drawn: things further down the page */
+function later(f) { requestAnimationFrame(function () { setTimeout(f, 0); }); }
+/* put a list of games in a box. Every game is drawn once and then reused, so typing in the search box stays quick;
+   a long list shows its first screen at once and the rest a moment later */
+var fillNo = 0;
+function fill(box, list, make, cls, n) {
+  var all = list, no = ++fillNo, c = make.c || (make.c = {}), l = box.firstElementChild;
+  if (!l || !l.keep) { box.textContent = ''; l = document.createElement('div'); l.keep = 1; l.className = cls; box.appendChild(l); }
+  while (l.nextSibling) box.removeChild(l.nextSibling);
+  n = n || 12;
+  if (all.length > n) { list = all.slice(0, n); later(function () { if (no === fillNo) fill(box, all, make, cls, n + 14); }); }
+  list.forEach(function (g, i) {
+    var e = c[g.id];
+    if (!e) { var t = document.createElement('div'); t.innerHTML = make(g); e = c[g.id] = t.firstChild; }
+    if (l.children[i] !== e) l.insertBefore(e, l.children[i] || null);
   });
-  var skipped = [], turn = 0, spinning = false, onWheel = [], picked = null;
-  var NS = 'http://www.w3.org/2000/svg';
-  function fits(g) { var n = +$('wheelPlayers').value; return !n || (g.min <= n && n <= g.max); }
-  function build() {
-    onWheel = games.filter(function (g) { return fits(g) && skipped.indexOf(g.id) < 0; });
-    var w = $('wheel');
-    w.innerHTML = '';
-    var n = onWheel.length;
-    if (!n) { $('wheelResult').innerHTML = 'No games left on the wheel.'; actions('empty'); return; }
-    var step = 360 / n;
-    onWheel.forEach(function (g, i) {
-      var a0 = (-90 + i * step) * Math.PI / 180, a1 = (-90 + (i + 1) * step) * Math.PI / 180;
-      var p = document.createElementNS(NS, 'path');
-      if (n === 1) { p = document.createElementNS(NS, 'circle'); p.setAttribute('r', 100); }
-      else p.setAttribute('d', 'M0 0L' + (100 * Math.cos(a0)).toFixed(2) + ' ' + (100 * Math.sin(a0)).toFixed(2) + 'A100 100 0 ' + (step > 180 ? 1 : 0) + ' 1 ' + (100 * Math.cos(a1)).toFixed(2) + ' ' + (100 * Math.sin(a1)).toFixed(2) + 'Z');
-      p.setAttribute('fill', g.color);
-      p.setAttribute('stroke', '#14121F'); p.setAttribute('stroke-width', '1.5');
-      w.appendChild(p);
-      var mid = -90 + (i + 0.5) * step;
-      var t = document.createElementNS(NS, 'text');
-      var flipText = mid > 90 && mid < 270; /* keep words on the left half the right way up */
-      t.setAttribute('transform', flipText ? 'rotate(' + (mid + 180).toFixed(2) + ') translate(-94 0)' : 'rotate(' + mid.toFixed(2) + ') translate(94 0)');
-      t.setAttribute('text-anchor', flipText ? 'start' : 'end'); t.setAttribute('dominant-baseline', 'middle');
-      t.setAttribute('fill', '#fff'); t.setAttribute('font-weight', '800');
-      t.setAttribute('font-size', n > 12 ? 8.5 : n > 8 ? 10 : 12);
-      t.textContent = g.short;
-      w.appendChild(t);
-    });
-    var rim = document.createElementNS(NS, 'circle');
-    rim.setAttribute('r', 101); rim.setAttribute('fill', 'none'); rim.setAttribute('stroke', '#F2B33D'); rim.setAttribute('stroke-width', '4');
-    w.appendChild(rim);
-    $('wheelSkipped').innerHTML = skipped.length ? 'Skipped: ' + skipped.map(function (id) { return games.filter(function (g) { return g.id === id; })[0].short; }).join(', ') + ' · <button type="button" id="wheelReset">put them back</button>' : '';
-  }
-  function actions(kind) {
-    var box = document.querySelector('#wheelModal .wheel-actions');   /* not the Game Night box's buttons, which come first on the page */
-    if (kind === 'picked') box.innerHTML = '<a class="go-play" id="wheelPlay" href="' + picked.href + '">Play ' + picked.short.replace(/&/g, '&amp;') + '</a><button type="button" id="wheelSkip">Skip</button><button type="button" id="wheelAgain">Spin again</button>';
-    else if (kind === 'empty') box.innerHTML = '<button type="button" id="wheelResetAll" class="go-play">Put every game back</button>';
-    else box.innerHTML = '<button type="button" id="wheelSpin" class="go-play"' + (spinning ? ' disabled' : '') + '>Spin</button>';
-  }
-  function spin() {
-    if (spinning || !onWheel.length) return;
-    spinning = true; actions('spin');
-    var n = onWheel.length, step = 360 / n;
-    var i = Math.floor(Math.random() * n);
-    var jitter = (Math.random() - 0.5) * step * 0.7;
-    var base = turn - (turn % 360);
-    turn = base + 360 * (5 + Math.floor(Math.random() * 2)) + (360 - (i + 0.5) * step) + jitter;
-    $('wheelResult').textContent = 'Spinning…';
-    $('wheel').style.transform = 'rotate(' + turn + 'deg)';
-    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    setTimeout(function () {
-      spinning = false; picked = onWheel[i];
-      $('wheelResult').innerHTML = 'The wheel says<b>' + picked.name.replace(/&/g, '&amp;') + '</b>';
-      actions('picked');
-      var p = $('wheelPlay'); if (p) p.focus();
-    }, reduce ? 50 : 4300);
-  }
-  function open() {
-    $('wheelModal').hidden = false;
-    build(); actions('spin');
-    $('wheelResult').textContent = 'Tap Spin and let the wheel choose.';
-    $('wheelSpin').focus();
-  }
-  function close() { if (!spinning) $('wheelModal').hidden = true; }
-  $('spinOpen').addEventListener('click', open);
-  $('wheelClose').addEventListener('click', close);
-  $('wheelModal').addEventListener('click', function (e) {
-    if (e.target === $('wheelModal')) close();
-    else if (e.target.closest('#wheelSpin') || e.target.closest('#wheelAgain')) spin();
-    else if (e.target.closest('#wheelSkip')) { skipped.push(picked.id); picked = null; build(); if (onWheel.length) spin(); }
-    else if (e.target.closest('#wheelReset') || e.target.closest('#wheelResetAll')) { skipped = []; build(); actions('spin'); $('wheelResult').textContent = 'Tap Spin and let the wheel choose.'; }
-  });
-  $('wheelPlayers').addEventListener('change', function () { if (spinning) return; build(); if (onWheel.length) { actions('spin'); $('wheelResult').textContent = onWheel.length + ' games fit. Tap Spin.'; } });
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('wheelModal').hidden) close(); if (e.key === 'Escape' && !$('nightModal').hidden) $('nightModal').hidden = true; });
+  while (l.children.length > list.length) l.removeChild(l.lastChild);
+}
+function note(box, t) { var p = document.createElement('p'); p.className = 'none'; p.innerHTML = t; box.appendChild(p); }
+function search(box, q, n, k, make, cls) {
+  var l = find(q, n, k), near = l.length ? [] : nearest(q);
+  fill(box, l.length ? l : near, make, cls);
+  if (!l.length) note(box, 'No game matches that.' + (near.length ? ' These are the closest names.' : k ? ' <a href="#games">Look in all games</a>' : ''));
+}
 
-  /* ---- Game Night: host picks games and rounds; friends join with the code ---- */
-  var NIGHT_GAMES = ['defuse', 'bluff', 'spyteams', 'bomb', 'fake', 'mafia', 'backgammon', 'words', 'draw', 'eights', 'trivia', 'letters', 'cluecards', 'imposter', 'closest', 'liars', 'spade', 'president', 'ludo', 'dominoes', 'four', 'checkers', 'dots', 'mancala', 'codebreaker', 'memory', 'crowd', 'wallrace', 'seabattle', 'reversi', 'gomoku', 'hex', 'survey', 'dial', 'oneword', 'dama', 'sketch', 'hand'];
-  var PRESETS = {
-    party: [['imposter', 2], ['draw', 1], ['defuse', 1], ['trivia', 1], ['cluecards', 1], ['letters', 1]],
-    brain: [['four', 2], ['codebreaker', 2], ['checkers', 1], ['mancala', 1]],
-    classic: [['eights', 1], ['ludo', 1], ['dominoes', 1], ['president', 2]]
-  };
-  function getLS(k) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : null; } catch (e) { return null; } }
-  function setLS(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
-  function gameById(id) { return games.filter(function (g) { return g.id === id; })[0]; }
-  var plan = getLS('gn-plan') || [];
-  plan = plan.filter(function (p) { return NIGHT_GAMES.indexOf(p[0]) >= 0 && gameById(p[0]); });
-  function rounds(id) { var p = plan.filter(function (x) { return x[0] === id; })[0]; return p ? p[1] : 0; }
-  function setRounds(id, n) {
-    n = Math.max(0, Math.min(5, n));
-    var p = plan.filter(function (x) { return x[0] === id; })[0];
-    if (!n) plan = plan.filter(function (x) { return x[0] !== id; });
-    else if (p) p[1] = n; else plan.push([id, n]);
-    setLS('gn-plan', plan); drawPlan();
-  }
-  function esc2(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-  function drawPlan() {
-    $('nightGames').innerHTML = NIGHT_GAMES.map(function (id) {
-      var g = gameById(id); if (!g) return '';
-      var n = rounds(id);
-      return '<div class="night-row' + (n ? ' on' : '') + '"><span class="nm">' + esc2(g.name) + '<small>' + (g.min === g.max ? g.min : g.min + '–' + g.max) + ' players</small></span><span class="night-step"><button type="button" data-less="' + id + '" aria-label="Fewer rounds of ' + esc2(g.name) + '">−</button><output>' + (n ? n + ' round' + (n === 1 ? '' : 's') : 'off') + '</output><button type="button" data-more="' + id + '" aria-label="More rounds of ' + esc2(g.name) + '">+</button></span></div>';
-    }).join('');
-    $('nightOrder').innerHTML = plan.length ? plan.map(function (p, i) {
-      return '<li><span>' + (i + 1) + '. ' + esc2(gameById(p[0]).name) + ' × ' + p[1] + '</span><button type="button" data-up="' + i + '" aria-label="Move up"' + (i ? '' : ' disabled') + '>↑</button><button type="button" data-down="' + i + '" aria-label="Move down"' + (i < plan.length - 1 ? '' : ' disabled') + '>↓</button></li>';
-    }).join('') : '<li style="background:none;border-style:dashed"><span>Tap + on a game below, or pick a quick mix.</span></li>';
-    $('nightStart').disabled = !plan.length;
-  }
-  function tab(which) {
-    $('tabHost').setAttribute('aria-selected', which === 'host'); $('tabJoin').setAttribute('aria-selected', which === 'join');
-    $('paneHost').hidden = which !== 'host'; $('paneJoin').hidden = which !== 'join';
-  }
-  function openNight(which) {
-    $('nightModal').hidden = false;
-    $('nightName').value = getLS('gn-name') || '';
-    var cur = getLS('gn-night'), view = getLS('gn-night-view');
-    $('nightResume').hidden = !(cur && cur.name && !(view && view.over));
-    drawPlan(); tab(which || 'host');
-    (which === 'join' ? $('nightCode') : $('nightName')).focus();
-  }
-  function readNightName(msgId) {
-    var n = ($('nightName').value || '').trim().slice(0, 14);
-    if (!n) { $(msgId).textContent = 'Type your name first.'; $(msgId).className = 'night-msg err'; $('nightName').focus(); return ''; }
-    setLS('gn-name', n);
-    return n;
-  }
-  function code4() { var a = 'ABCDEFGHJKMNPQRSTUVWXYZ', c = ''; for (var i = 0; i < 4; i++) c += a[Math.floor(Math.random() * a.length)]; return c; }
-  function rid2() { return Math.random().toString(36).slice(2, 10); }
-  function nightUrl(n) { return gameById(n.list[n.idx].g).href + '?night=' + encodeURIComponent(n.id) + '#' + n.code; }
-  $('nightOpen').addEventListener('click', function () { openNight('host'); });
-  $('nightClose').addEventListener('click', function () { $('nightModal').hidden = true; });
-  $('nightModal').addEventListener('click', function (e) {
-    var t = e.target;
-    if (t === $('nightModal')) { $('nightModal').hidden = true; return; }
-    var b = t.closest('button'); if (!b) return;
-    if (b.dataset.more) setRounds(b.dataset.more, rounds(b.dataset.more) + 1);
-    else if (b.dataset.less) setRounds(b.dataset.less, rounds(b.dataset.less) - 1);
-    else if (b.dataset.up) { var i = +b.dataset.up; var x = plan[i]; plan[i] = plan[i - 1]; plan[i - 1] = x; setLS('gn-plan', plan); drawPlan(); }
-    else if (b.dataset.down) { var j = +b.dataset.down; var y = plan[j]; plan[j] = plan[j + 1]; plan[j + 1] = y; setLS('gn-plan', plan); drawPlan(); }
-    else if (b.dataset.preset) { plan = b.dataset.preset === 'clear' ? [] : PRESETS[b.dataset.preset].map(function (p) { return p.slice(); }); setLS('gn-plan', plan); drawPlan(); }
+/* ---- what this phone remembers: rooms to go back to, games played lately ---- */
+var HOUR = 36e5, resumeAt = {};
+function ago(t) { var m = Math.round((Date.now() - t) / 6e4), h = Math.round(m / 60), d = Math.round(h / 24); return m < 2 ? 'just now' : m < 60 ? m + ' min ago' : h < 24 ? h + ' h ago' : d === 1 ? 'yesterday' : d + ' days ago'; }
+function resumes() {
+  var now = Date.now(), rec = getLS('gn-recent') || {}, hide = getLS('hub-hide') || {}, out = [], night = getLS('gn-night'), view = getLS('gn-night-view'), nc = '';
+  if (night && night.code && rec.night && now - rec.night < 6 * HOUR && !(view && view.over) && !(hide.night >= rec.night)) { nc = night.code; out.push({ id: 'night', t: rec.night, name: 'Game Night', what: 'Night ' + nc, href: '#' }); }
+  games.forEach(function (g) {
+    if (!g.pfx) return;
+    var t = +rec[g.id] || 0, h = getLS(g.pfx + '-host'), it = null, s;
+    if (h && h.code && h.ts && now - h.ts < 3 * HOUR) it = { t: h.ts, code: h.code, what: 'Room ' + h.code };
+    else if (t && now - t < 3 * HOUR && (s = getLS(g.pfx + '-guest')) && s.code) it = { t: t, code: s.code, what: 'Room ' + s.code };
+    else if (t && now - t < 336 * HOUR && (s = getLS(g.pfx + '-solo')) && s.v && s.phase && !/^(lobby|over|end|gameover)$/.test(s.phase)) it = { t: t, what: 'Game vs computer' };
+    if (it && !(it.code && it.code === nc) && !(hide[g.id] >= it.t)) { it.id = g.id; it.name = g.short; it.g = g; it.href = g.href + (it.code ? '#' + it.code : ''); out.push(it); }
   });
-  $('tabHost').addEventListener('click', function () { tab('host'); });
-  $('tabJoin').addEventListener('click', function () { tab('join'); });
-  $('nightResume').addEventListener('click', function () {
-    var n = getLS('gn-night'), v = getLS('gn-night-view');
-    if (!n) return;
-    if (n.host) location.href = nightUrl(n);
-    else if (v && v.list) location.href = gameById(v.list[v.idx].g).href + '?night=' + encodeURIComponent(n.id) + '#' + n.code;
-    else { tab('join'); $('nightCode').value = n.code; }
-  });
-  $('nightStart').addEventListener('click', function () {
-    var name = readNightName('hostMsg'); if (!name || !plan.length) return;
-    var n = { id: rid2() + rid2(), code: code4(), host: true, name: name, mid: rid2(), list: plan.map(function (p) { return { g: p[0], rounds: p[1] }; }), idx: 0, done: 0, scores: {}, wins: {}, history: [], votes: {} };
-    setLS('gn-night', n); setLS('gn-night-view', null);
-    location.href = nightUrl(n);
-  });
-  /* joining: ask the relays which game the night is on right now */
-  var joinClients = [];
-  function loadMqtt() {
-    return new Promise(function (res) {
-      if (window.mqtt) return res();
-      var s = document.createElement('script'); s.src = '/ludo/vendor/mqtt-5.10.1.min.js'; s.onload = s.onerror = function () { res(); }; document.head.appendChild(s);
-    });
+  resumeAt = {};
+  out = out.sort(function (a, b) { return b.t - a.t; }).slice(0, 3);
+  out.forEach(function (x) { resumeAt[x.id] = x.t; });
+  return out;
+}
+function recents(max) {
+  var seen = {}, now = Date.now();
+  [getLS('gn-recent') || {}, getLS('hub-opened') || {}].forEach(function (m) { for (var k in m) if (by[k] && +m[k] > (seen[k] || 0)) seen[k] = +m[k]; });
+  return Object.keys(seen).filter(function (k) { return now - seen[k] < 720 * HOUR && !resumeAt[k]; }).sort(function (a, b) { return seen[b] - seen[a]; }).slice(0, max).map(function (k) { return by[k]; });
+}
+var lastPicks = [];
+function pick(n, kind) {
+  var l = games.filter(function (g) { return fits(g, n) && (!kind || g.kind === kind); }), f = l.filter(function (g) { return lastPicks.indexOf(g.id) < 0; });
+  if (f.length) l = f; else lastPicks = [];
+  var g = l[Math.floor(Math.random() * l.length)];
+  if (g) lastPicks.push(g.id);
+  return g;
+}
+
+/* ---- pop-up sheets ---- */
+var back = null;
+function openSheet(id, focus) { back = document.activeElement; $(id).hidden = false; document.documentElement.style.overflow = 'hidden'; (focus || $(id).querySelector('button,input')).focus(); }
+function closeSheets() { [].forEach.call(document.querySelectorAll('.sheet'), function (s) { s.hidden = true; }); document.documentElement.style.overflow = ''; if (back && back.isConnected) back.focus({ preventScroll: true }); back = null; }
+document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeSheets(); });
+addEventListener('hashchange', closeSheets);
+
+/* ---- join with a code: Spade & Speak codes have 5 characters, every other game 4 letters ---- */
+function jcode() { return $('jc').value.toUpperCase().replace(/[^A-Z0-9]/g, ''); }
+function openJoin() {
+  var r = recents(6), rest = games.filter(function (g) { return r.indexOf(g) < 0; }).sort(function (a, b) { return a.short < b.short ? -1 : 1; });
+  $('jg').innerHTML = '<button type="button" data-j="night">A whole Game Night</button>' + r.concat(rest).map(function (g) { return '<button type="button" data-j="' + g.id + '"><i style="background:' + g.c1 + '">' + g.icon + '</i>' + esc(g.short) + '</button>'; }).join('');
+  $('jc').value = ''; joinLook(); openSheet('joinSheet', $('jc'));
+}
+function joinLook() { var c = jcode(); [].forEach.call($('jg').children, function (b) { b.hidden = c.length === 5 && b.dataset.j !== 'spade'; }); $('jm').textContent = c.length < 4 ? 'Type the code, then tap the game they are playing.' : 'Now tap the game they are playing.'; }
+
+document.addEventListener('click', function (e) {
+  var t = e.target, a = t.closest('a[data-g]'), b = t.closest('button'), d = b && b.dataset;
+  if (a && by[a.dataset.g]) { var o = getLS('hub-opened') || {}; o[a.dataset.g] = Date.now(); setLS('hub-opened', o); }
+  if (a && a.dataset.g === 'night') { e.preventDefault(); backToNight(); }
+  if (t.classList.contains('sheet')) return closeSheets();
+  if (!b) return;
+  if (d.close != null) closeSheets();
+  else if (d.act === 'join') openJoin();
+  else if (d.act === 'night') openNight('host');
+  else if (d.hide) { var h = getLS('hub-hide') || {}; h[d.hide] = resumeAt[d.hide] || Date.now(); setLS('hub-hide', h); refresh(); }
+  else if (d.j) {
+    var c = jcode();
+    if (c.length < 4) { $('jm').textContent = 'Type the code from your friend first.'; $('jc').focus(); }
+    else if (d.j === 'night') { closeSheets(); openNight('join'); $('nightCode').value = c; if (getLS('gn-name')) joinNight(); }
+    else { var l = document.createElement('a'); l.href = by[d.j].href + '#' + c; document.body.appendChild(l); l.click(); }
   }
-  function joinNight() {
-    var name = readNightName('joinMsg'); if (!name) return;
-    var code = ($('nightCode').value || '').toUpperCase().replace(/[^A-Z]/g, '');
-    if (code.length !== 4) { $('joinMsg').textContent = 'Night codes are 4 letters.'; $('joinMsg').className = 'night-msg err'; return; }
-    $('joinMsg').textContent = 'Looking for night ' + code + '…'; $('joinMsg').className = 'night-msg';
-    $('nightJoin').disabled = true;
-    loadMqtt().then(function () {
-      if (!window.mqtt) { $('joinMsg').textContent = "Couldn't connect. Check your internet."; $('joinMsg').className = 'night-msg err'; $('nightJoin').disabled = false; return; }
-      var done = false, topic = 'gamenight-night-v1/' + code.toLowerCase() + '/state';
-      var give = setTimeout(function () { if (done) return; done = true; cleanup(); $('joinMsg').textContent = "Couldn't find Game Night " + code + '. Check the code, and that the host has started it.'; $('joinMsg').className = 'night-msg err'; $('nightJoin').disabled = false; }, 14000);
-      function cleanup() { joinClients.forEach(function (c) { try { c.end(true); } catch (e) {} }); joinClients = []; }
-      [['wss://public.cloud.shiftr.io:443', { username: 'public', password: 'public' }], ['wss://broker.hivemq.com:8884/mqtt', {}], ['wss://broker.emqx.io:8084/mqtt', {}]].forEach(function (r) {
-        var c; try { c = mqtt.connect(r[0], Object.assign({}, r[1], { clientId: 'gnj-' + rid2(), connectTimeout: 10000, reconnectPeriod: 4000 })); } catch (e) { return; }
-        joinClients.push(c);
-        c.on('connect', function () { c.subscribe(topic); });
-        c.on('error', function () {});
-        c.on('message', function (t, buf) {
-          if (done) return;
-          var env; try { env = JSON.parse(buf.toString()); } catch (e) { return; }
-          var s = env && env.m;
-          if (!s || !s.id || !s.list || s.code !== code) return;
-          if (s.over) { $('joinMsg').textContent = 'That Game Night has already finished.'; $('joinMsg').className = 'night-msg err'; return; }
-          done = true; clearTimeout(give); cleanup();
-          setLS('gn-night', { id: s.id, code: code, host: false, name: name, mid: rid2() });
-          setLS('gn-night-view', s);
-          location.href = gameById(s.list[s.idx].g).href + '?night=' + encodeURIComponent(s.id) + '#' + code;
-        });
+});
+$('jc').addEventListener('input', joinLook);
+
+/* warm a game's page when a mouse rests on it (never on touch, never on slow connections) */
+var warmed = {}, hoverT = 0, conn = navigator.connection || {};
+if (!PREVIEW && !conn.saveData && !/(^|-)2g$|^3g$/.test(conn.effectiveType || '')) document.addEventListener('pointerover', function (e) {
+  var a = e.pointerType === 'mouse' && e.target.closest && e.target.closest('a[data-g]'), u = a && a.getAttribute('href').split('#')[0];
+  clearTimeout(hoverT);
+  if (u && !warmed[u]) hoverT = setTimeout(function () { warmed[u] = 1; fetch(u, { priority: 'low' }).catch(function () {}); }, 150);
+}, { passive: true });
+
+/* ---- Game Night: the host picks games and rounds, friends join with the code ---- */
+var NIGHT = ['defuse','bluff','spyteams','bomb','fake','mafia','backgammon','words','draw','eights','trivia','letters','cluecards','imposter','closest','liars','spade','president','ludo','dominoes','four','checkers','dots','mancala','codebreaker','memory','crowd','wallrace','seabattle','reversi','gomoku','hex','survey','dial','oneword','dama','sketch','hand'].filter(function (id) { return by[id]; });
+var PRESETS = { party: [['imposter', 2], ['draw', 1], ['defuse', 1], ['trivia', 1], ['cluecards', 1], ['letters', 1]], brain: [['four', 2], ['codebreaker', 2], ['checkers', 1], ['mancala', 1]], classic: [['eights', 1], ['ludo', 1], ['dominoes', 1], ['president', 2]], clear: [] };
+var plan = (getLS('gn-plan') || []).filter(function (p) { return NIGHT.indexOf(p[0]) >= 0; });
+function rounds(id) { var p = plan.filter(function (x) { return x[0] === id; })[0]; return p ? p[1] : 0; }
+function setRounds(id, n) {
+  var p = plan.filter(function (x) { return x[0] === id; })[0];
+  if (n <= 0) plan = plan.filter(function (x) { return x[0] !== id; }); else if (p) p[1] = Math.min(5, n); else plan.push([id, n]);
+  drawPlan();
+}
+function drawPlan() {
+  setLS('gn-plan', plan.length ? plan : null);
+  $('nightGames').innerHTML = NIGHT.map(function (id) {
+    var g = by[id], n = rounds(id);
+    return '<div class="nrow' + (n ? ' on' : '') + '"><span>' + esc(g.name) + '<small>' + (g.min === g.max ? g.min : g.min + '–' + g.max) + ' players</small></span><button type="button" data-less="' + id + '" aria-label="Fewer rounds of ' + esc(g.name) + '">−</button><output>' + (n ? n + ' round' + (n > 1 ? 's' : '') : 'off') + '</output><button type="button" data-more="' + id + '" aria-label="More rounds of ' + esc(g.name) + '">+</button></div>';
+  }).join('');
+  $('nightOrder').innerHTML = plan.length ? plan.map(function (p, i) { return '<li><span>' + (i + 1) + '. ' + esc(by[p[0]].name) + ' × ' + p[1] + '</span><button type="button" data-up="' + i + '" aria-label="Move up"' + (i ? '' : ' disabled') + '>↑</button><button type="button" data-up="' + (i + 1) + '" aria-label="Move down"' + (i < plan.length - 1 ? '' : ' disabled') + '>↓</button></li>'; }).join('') : '<li><span>Tap + on a game below, or pick a quick mix.</span></li>';
+  $('nightStart').disabled = !plan.length;
+}
+function tab(w) { ['host', 'join'].forEach(function (x) { $('tab-' + x).setAttribute('aria-selected', x === w); $('pane-' + x).hidden = x !== w; }); }
+function openNight(w) {
+  var cur = getLS('gn-night'), v = getLS('gn-night-view');
+  $('nightName').value = getLS('gn-name') || '';
+  $('nightResume').hidden = !(cur && cur.name && !(v && v.over));
+  drawPlan(); tab(w); openSheet('nightSheet', w === 'join' ? $('nightCode') : $('nightClose'));
+}
+function say(id, t, bad) { $(id).textContent = t; $(id).className = 'msg' + (bad ? ' bad' : ''); }
+function nightName(id) { var n = $('nightName').value.trim().slice(0, 14); if (!n) { say(id, 'Type your name first.', 1); $('nightName').focus(); } else setLS('gn-name', n); return n; }
+function rid() { return Math.random().toString(36).slice(2, 10); }
+function nightUrl(id, idx, list, code) { return by[list[idx].g].href + '?night=' + encodeURIComponent(id) + '#' + code; }
+function backToNight() {
+  var n = getLS('gn-night'), v = getLS('gn-night-view');
+  if (!n) return;
+  if (n.host) location.href = nightUrl(n.id, n.idx, n.list, n.code); else if (v && v.list) location.href = nightUrl(n.id, v.idx, v.list, n.code); else { openNight('join'); $('nightCode').value = n.code; }
+}
+$('nightResume').addEventListener('click', backToNight);
+$('nightSheet').addEventListener('click', function (e) {
+  var b = e.target.closest('button'), d = b && b.dataset; if (!b) return;
+  if (d.more) setRounds(d.more, rounds(d.more) + 1); else if (d.less) setRounds(d.less, rounds(d.less) - 1);
+  else if (d.up) { var i = +d.up, x = plan[i]; plan[i] = plan[i - 1]; plan[i - 1] = x; drawPlan(); }
+  else if (d.preset) { plan = PRESETS[d.preset].map(function (p) { return p.slice(); }); drawPlan(); }
+  else if (d.tab) tab(d.tab);
+});
+$('nightStart').addEventListener('click', function () {
+  var name = nightName('hostMsg'), code = ''; if (!name || !plan.length) return;
+  if (PREVIEW) return say('hostMsg', 'This is a design sample. Starting a night works once this design is on the real site.');
+  for (var i = 0; i < 4; i++) code += 'ABCDEFGHJKMNPQRSTUVWXYZ'[Math.floor(Math.random() * 23)];
+  var n = { id: rid() + rid(), code: code, host: true, name: name, mid: rid(), list: plan.map(function (p) { return { g: p[0], rounds: p[1] }; }), idx: 0, done: 0, scores: {}, wins: {}, history: [], votes: {} };
+  setLS('gn-night', n); setLS('gn-night-view', null);
+  location.href = nightUrl(n.id, 0, n.list, code);
+});
+function joinNight() {
+  var name = nightName('joinMsg'), code = $('nightCode').value.toUpperCase().replace(/[^A-Z]/g, ''); if (!name) return;
+  if (code.length !== 4) return say('joinMsg', 'Night codes are 4 letters.', 1);
+  if (PREVIEW) return say('joinMsg', 'This is a design sample. Joining works once this design is on the real site.');
+  say('joinMsg', 'Looking for night ' + code + '…'); $('nightJoin').disabled = true;
+  var clients = [], done = false;
+  function stop(t) { if (done) return; done = true; clearTimeout(give); clients.forEach(function (c) { try { c.end(true); } catch (e) {} }); $('nightJoin').disabled = false; if (t) say('joinMsg', t, 1); }
+  var give = setTimeout(function () { stop("Couldn't find Game Night " + code + '. Check the code, and that the host has started it.'); }, 14000);
+  function go() {
+    if (!window.mqtt) return stop("Couldn't connect. Check your internet.");
+    [['wss://public.cloud.shiftr.io:443', { username: 'public', password: 'public' }], ['wss://broker.hivemq.com:8884/mqtt', {}], ['wss://broker.emqx.io:8084/mqtt', {}]].forEach(function (r) {
+      var c; try { c = mqtt.connect(r[0], Object.assign({ clientId: 'gnj-' + rid(), connectTimeout: 10000, reconnectPeriod: 4000 }, r[1])); } catch (e) { return; }
+      clients.push(c);
+      c.on('connect', function () { c.subscribe('gamenight-night-v1/' + code.toLowerCase() + '/state'); });
+      c.on('error', function () {});
+      c.on('message', function (t, buf) {
+        var s; try { s = JSON.parse(buf.toString()).m; } catch (e) { return; }
+        if (done || !s || !s.id || !s.list || s.code !== code) return;
+        if (s.over) return stop('That Game Night has already finished.');
+        stop();
+        setLS('gn-night', { id: s.id, code: code, host: false, name: name, mid: rid() }); setLS('gn-night-view', s);
+        location.href = nightUrl(s.id, s.idx, s.list, code);
       });
     });
   }
-  $('nightJoin').addEventListener('click', joinNight);
-  $('nightCode').addEventListener('keydown', function (e) { if (e.key === 'Enter') joinNight(); });
-  var joinParam = (location.search.match(/[?&]join=([A-Za-z]{4})/) || [])[1];
-  if (joinParam) { openNight('join'); $('nightCode').value = joinParam.toUpperCase(); history.replaceState(null, '', location.pathname); }
+  if (window.mqtt) return go();
+  var s = document.createElement('script'); s.src = '/ludo/vendor/mqtt-5.10.1.min.js'; s.onload = s.onerror = go; document.head.appendChild(s);
+}
+$('nightJoin').addEventListener('click', joinNight);
+$('nightCode').addEventListener('keydown', function (e) { if (e.key === 'Enter') joinNight(); });
+
+var KC = { party: '#E4572E', cards: '#A23B86', board: '#1E8573', quiz: '#2F6BD8', puzzle: '#B9720F' };
+function row(g) { return '<a class="row" data-g="' + g.id + '" href="' + g.href + '"><span class="em" style="background:' + g.c1 + '">' + g.icon + '</span><span><b>' + esc(g.name) + '</b><small>' + esc(g.line) + '</small></span><span class="pl">' + g.pl + '</span></a>'; }
+function lately() { /* the last few games opened on this phone */
+  resumes(); var r = recents(4);
+  return r.length ? '<h3 class="lt">Played lately</h3><div class="late">' + r.map(function (g) { return '<a data-g="' + g.id + '" href="' + g.href + '"><span class="em" style="background:' + g.c1 + '">' + g.icon + '</span>' + esc(g.short) + '</a>'; }).join('') + '</div>' : '';
+}
+function draw() {
+  var h = location.hash.slice(1), k = KN[h] ? h : '', q = $('q').value, n = +$('who').value, home = !k && h !== 'games';
+  $('home').hidden = !home; $('list').hidden = home;
+  if (home) return refresh();
+  $('lt').textContent = k ? KN[k] : 'Choose a game'; $('up').setAttribute('href', k ? '#games' : '#');
+  if (!k && !q.trim() && !n) {
+    $('res').innerHTML = '<div class="tiles">' + Object.keys(KN).map(function (x) { return '<a href="#' + x + '" style="--k:' + KC[x] + '">' + kindIcon(x) + '<span><b>' + KN[x] + '</b><small>' + inKind(x).length + ' games</small></span></a>'; }).join('') + '</div>' + lately(); return;
+  }
+  search($('res'), q, n, k, row, 'rows');
+}
+function refresh() {
+  $('cont').innerHTML = resumes().slice(0, 1).map(function (x) { return '<div class="back"><a data-g="' + x.id + '" href="' + x.href + '"><span class="em" style="background:' + (x.g ? x.g.c1 : '#C8452C') + '">' + (x.g ? x.g.icon : kindIcon('party')) + '</span><span><b>' + esc(x.name) + '</b><small>Continue · ' + esc(x.what) + '</small></span><u aria-hidden="true">›</u></a><button class="x" type="button" data-hide="' + x.id + '" aria-label="Remove">×</button></div>'; }).join('');
+}
+function roll() {
+  $('die').classList.remove('hop'); void $('die').offsetWidth; $('die').classList.add('hop');
+  var g = pick(0);
+  $('pickIn').innerHTML = '<span class="em" style="background:' + g.c1 + '">' + g.icon + '</span><h2>' + esc(g.name) + '</h2><p class="msg">' + esc(g.line) + ' ' + g.pl + (/teams/.test(g.pl) ? '.' : ' players.') + '</p><a class="big" data-g="' + g.id + '" href="' + g.href + '">Play</a><button class="link" type="button" id="again">Roll again</button><button class="link" type="button" data-close>Not now</button>';
+  setTimeout(function () { if ($('pickSheet').hidden) openSheet('pickSheet', $('pickIn').querySelector('a')); }, matchMedia('(prefers-reduced-motion:reduce)').matches ? 0 : 640);
+}
+$('die').addEventListener('click', roll); $('roll').addEventListener('click', roll);
+$('pickIn').addEventListener('click', function (e) { if (e.target.id === 'again') { closeSheets(); roll(); } });
+$('q').addEventListener('input', draw); $('who').addEventListener('change', draw);
+addEventListener('hashchange', function () { $('q').value = ''; draw(); scrollTo(0, 0); });
+draw();
+
+
+/* old links (?from=president) and night invites (?join=CODE) */
+refresh();
+var from = by[(location.search.match(/[?&]from=([a-z]+)/) || [])[1]], jn = (location.search.match(/[?&]join=([A-Za-z]{4})/) || [])[1];
+if (from) { $('came').innerHTML = esc(from.name) + ' now lives here with our other games. <a data-g="' + from.id + '" href="' + from.href + '">Keep playing</a>'; $('came').hidden = false; }
+if (from || jn) history.replaceState(null, '', location.pathname);
+if (jn) { openNight('join'); $('nightCode').value = jn.toUpperCase(); }
+addEventListener('pageshow', function (e) { if (e.persisted) refresh(); });
 })();
 </script>
 </body>
