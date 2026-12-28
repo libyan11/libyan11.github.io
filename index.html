@@ -43,12 +43,12 @@ main{max-width:560px;margin:0 auto;padding:0 max(18px,env(safe-area-inset-right)
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 :root{--bg:#241335;--ink:#FFF6E9;--muted:#C9B6D6;--card:#33204A;--line:rgba(255,246,233,.18);--acc:#FFC247;--on:#2A1500;color-scheme:dark}
 #home{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;justify-content:flex-end}
-.scene{position:relative;flex:1;min-height:210px;margin:0 -18px;display:grid;align-items:end;justify-items:center}
-.scene>svg{width:100%;max-width:560px;height:100%;max-height:430px;position:absolute;bottom:0}
-#die{position:relative;margin-bottom:62px;width:104px;height:112px;border:0;background:none;padding:0}
-#die svg{width:100%;height:100%;display:block}#die:active svg{transform:scale(.94)}
-.hop svg{animation:hop .62s cubic-bezier(.3,.7,.4,1)}
-@keyframes hop{40%{transform:translateY(-90px) rotate(190deg)}80%{transform:translateY(0) rotate(360deg)}90%{transform:translateY(-10px) rotate(360deg)}}
+.scene{position:relative;flex:1;min-height:210px;margin:0 -18px}
+.scene>svg{width:100%;max-width:560px;height:100%;max-height:430px;position:absolute;left:0;right:0;bottom:0;margin:0 auto}
+/* the die is part of the table picture, so it cannot end up anywhere else on any phone */
+#die{cursor:pointer}#die:active{transform:scale(.94)}
+.hop{animation:hop .62s cubic-bezier(.3,.7,.4,1)}
+@keyframes hop{40%{transform:translateY(-90px) rotate(190deg)}80%{transform:translateY(0) rotate(360deg)}90%{transform:translateY(-10px) rotate(360deg)}to{transform:rotate(360deg)}}
 #home h1{font-size:clamp(40px,13vw,56px);text-align:center;margin-top:12px}
 .tag{text-align:center;color:var(--muted);margin:6px 0 16px}
 .big{display:flex;align-items:center;justify-content:center;width:100%;min-height:58px;border-radius:18px;border:2px solid transparent;background:var(--acc);color:var(--on);font-weight:800;font-size:1.15rem;text-decoration:none;margin-top:10px}
@@ -64,7 +64,7 @@ main{max-width:560px;margin:0 auto;padding:0 max(18px,env(safe-area-inset-right)
 .row{content-visibility:auto;contain-intrinsic-size:auto 76px;display:flex;align-items:center;gap:14px;padding:10px 0;text-decoration:none;border-bottom:1.5px solid var(--line)}.row .em{width:54px;height:54px}.row b{display:block;font-size:1.08rem;line-height:1.2}.row small{color:var(--muted);font-size:.9rem;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.row span:nth-child(2){flex:1}.pl{font-weight:700;color:var(--muted);font-size:.9rem;white-space:nowrap}
 .none{padding:20px 0;color:var(--muted)}.foot{color:var(--muted);font-size:.9rem;padding-top:22px}
 #pickSheet .in{text-align:center;justify-items:center}#pickSheet .em{width:96px;height:96px;border-radius:26px}#pickSheet h2{font-size:1.9rem;line-height:1.1}#pickSheet .big,#pickSheet .link{margin:0;border:0}
-@media(max-height:620px){.scene{min-height:170px}#die{margin-bottom:44px;width:84px;height:90px}.tag{margin-bottom:8px}}
+@media(max-height:620px){.scene{min-height:170px}.tag{margin-bottom:8px}}
 </style>
 </head>
 <body>
@@ -79,8 +79,8 @@ main{max-width:560px;margin:0 auto;padding:0 max(18px,env(safe-area-inset-right)
       <g transform="translate(300 232)"><ellipse cx="4" cy="44" rx="26" ry="7" fill="#8E2A1B"/><circle cy="-4" r="13" fill="#2FB49A"/><path d="M-8 8H8l9 30h-34z" fill="#2FB49A"/><rect x="-20" y="34" width="40" height="11" rx="5.500" fill="#2FB49A"/><path d="M0-17a13 13 0 0 1 8 23l9 28h3v11H4z" fill="#1F8A76"/></g>
       <g transform="translate(262 262)"><ellipse cx="3" cy="25" rx="17" ry="5" fill="#8E2A1B"/><circle cy="-4" r="9" fill="#5B8CFF"/><path d="M-6 4H6l5 18h-22z" fill="#5B8CFF"/><rect x="-14" y="18" width="28" height="8" rx="4" fill="#5B8CFF"/><path d="M0-13a9 9 0 0 1 6 16l5 15h3v8H3z" fill="#3A66D6"/></g>
       <g transform="translate(140 292) rotate(-12)"><rect x="-26" y="-13" width="54" height="28" rx="6" fill="#DCCBB6"/><rect x="-26" y="-16" width="54" height="28" rx="6" fill="#FFFDF8"/><path d="M1-13V9" stroke="#C9B6A0" stroke-width="2"/><g fill="#241335"><circle cx="-12" cy="-2" r="3"/><circle cx="8" cy="-9" r="2.600"/><circle cx="20" cy="4" r="2.600"/><circle cx="14" cy="-2.500" r="2.600"/></g></g>
+      <g transform="translate(195 226)"><g id="die"><g transform="scale(.94) translate(-50 -54)"><path d="M0 0h100v108H0z" fill="none" pointer-events="all"/><g stroke-width="7" stroke-linejoin="round"><path d="M50 6L93 27 50 49 7 27z" fill="#FFE08F" stroke="#FFE08F"/><path d="M7 32l41 21v47L7 78z" fill="#FFC247" stroke="#FFC247"/><path d="M93 32L52 53v47l41-22z" fill="#E09A1E" stroke="#E09A1E"/></g><g fill="#2A1500"><ellipse cx="50" cy="27" rx="8" ry="4.600"/><ellipse cx="18" cy="51" rx="4.600" ry="6.400"/><ellipse cx="37" cy="81" rx="4.600" ry="6.400"/><ellipse cx="82" cy="48" rx="4.600" ry="6.400"/><ellipse cx="72" cy="66" rx="4.600" ry="6.400"/><ellipse cx="62" cy="84" rx="4.600" ry="6.400"/></g></g></g></g>
     </svg>
-    <button id="die" type="button" aria-label="Roll the dice and let it pick a game"><svg viewBox="0 0 100 108" aria-hidden="true"><g stroke-width="7" stroke-linejoin="round"><path d="M50 6L93 27 50 49 7 27z" fill="#FFE08F" stroke="#FFE08F"/><path d="M7 32l41 21v47L7 78z" fill="#FFC247" stroke="#FFC247"/><path d="M93 32L52 53v47l41-22z" fill="#E09A1E" stroke="#E09A1E"/></g><g fill="#2A1500"><ellipse cx="50" cy="27" rx="8" ry="4.600"/><ellipse cx="18" cy="51" rx="4.600" ry="6.400"/><ellipse cx="37" cy="81" rx="4.600" ry="6.400"/><ellipse cx="82" cy="48" rx="4.600" ry="6.400"/><ellipse cx="72" cy="66" rx="4.600" ry="6.400"/><ellipse cx="62" cy="84" rx="4.600" ry="6.400"/></g></svg></button>
   </div>
   <h1>Game Night</h1>
   <p class="tag">Everyone plays on their own phone.</p>
@@ -432,7 +432,7 @@ function refresh() {
   $('cont').innerHTML = resumes().slice(0, 1).map(function (x) { return '<div class="back"><a data-g="' + x.id + '" href="' + x.href + '"><span class="em" style="background:' + (x.g ? x.g.c1 : '#C8452C') + '">' + (x.g ? x.g.icon : kindIcon('party')) + '</span><span><b>' + esc(x.name) + '</b><small>Continue · ' + esc(x.what) + '</small></span><u aria-hidden="true">›</u></a><button class="x" type="button" data-hide="' + x.id + '" aria-label="Remove">×</button></div>'; }).join('');
 }
 function roll() {
-  $('die').classList.remove('hop'); void $('die').offsetWidth; $('die').classList.add('hop');
+  $('die').classList.remove('hop'); void $('die').getBoundingClientRect(); $('die').classList.add('hop');
   var g = pick(0);
   $('pickIn').innerHTML = '<span class="em" style="background:' + g.c1 + '">' + g.icon + '</span><h2>' + esc(g.name) + '</h2><p class="msg">' + esc(g.line) + ' ' + g.pl + (/teams/.test(g.pl) ? '.' : ' players.') + '</p><a class="big" data-g="' + g.id + '" href="' + g.href + '">Play</a><button class="link" type="button" id="again">Roll again</button><button class="link" type="button" data-close>Not now</button>';
   setTimeout(function () { if ($('pickSheet').hidden) openSheet('pickSheet', $('pickIn').querySelector('a')); }, matchMedia('(prefers-reduced-motion:reduce)').matches ? 0 : 640);
