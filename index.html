@@ -5,6 +5,7 @@
 <script>if("serviceWorker"in navigator&&location.protocol==="https:"&&location.host==="libyan11.github.io")addEventListener("load",function(){navigator.serviceWorker.register("/sw.js").catch(function(){})})</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Game Night</title>
+<script>try{if(!/^"?(en)?"?$/.test(localStorage.getItem("gn-lang")||"")){var s=document.createElement("script");s.src="/gn-lang.js";document.head.appendChild(s)}}catch(e){}</script>
 <meta name="description" content="Free party and card games to play with friends on your phones: Spade & Speak, President & Peasant, Grand Tour Tycoon, Ludo, Dominoes, Liar's Dice, Four in a Row, Checkers, Dots and Boxes, Mancala, Imposter, Closest Guess, Match the Crowd, Wall Race, Sea Battle, Reversi, Gomoku, Hex, Survey Showdown, Dial It In, Code Breaker, Memory Match, Trivia, the Letter Game, Clue Cards, Draw & Guess, Crazy Eights, Mafia, Backgammon, Word Guess, Fake Answers, Word Bomb, Spy Teams, Bluff and Match the Crowd. No accounts, no downloads.">
 <meta property="og:title" content="Game Night">
 <meta property="og:description" content="Pick a game and play with friends on your phones. No accounts, no downloads.">
@@ -49,6 +50,7 @@ main{max-width:560px;margin:0 auto;padding:0 max(18px,env(safe-area-inset-right)
 #die{cursor:pointer}#die:active{transform:scale(.94)}
 .hop{animation:hop .62s cubic-bezier(.3,.7,.4,1)}
 @keyframes hop{40%{transform:translateY(-90px) rotate(190deg)}80%{transform:translateY(0) rotate(360deg)}90%{transform:translateY(-10px) rotate(360deg)}to{transform:rotate(360deg)}}
+#home{position:relative}#lang{position:absolute;z-index:2;top:max(12px,env(safe-area-inset-top));inset-inline-end:0;height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);padding:0 10px;font:700 16px system-ui,sans-serif}
 #home h1{font-size:clamp(40px,13vw,56px);text-align:center;margin-top:12px}
 .tag{text-align:center;color:var(--muted);margin:6px 0 16px}
 .big{display:flex;align-items:center;justify-content:center;width:100%;min-height:58px;border-radius:18px;border:2px solid transparent;background:var(--acc);color:var(--on);font-weight:800;font-size:1.15rem;text-decoration:none;margin-top:10px}
@@ -57,6 +59,7 @@ main{max-width:560px;margin:0 auto;padding:0 max(18px,env(safe-area-inset-right)
 .back{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:18px;padding:8px 6px 8px 8px;margin-bottom:4px}.back a{display:flex;align-items:center;gap:12px;flex:1;text-decoration:none}.back .em{width:48px;height:48px}.back small{display:block;color:var(--muted)}.back span+span{flex:1}.back small{font-size:.9rem}.back u{flex:none;width:40px;height:40px;display:grid;place-items:center;background:var(--acc);color:var(--on);border-radius:99px;font-size:1.5rem;line-height:1;padding-bottom:3px;font-weight:800;text-decoration:none}.x{width:44px;height:44px;border:0;background:none;font-size:1.3rem;color:var(--muted)}
 .hd{display:flex;align-items:center;gap:6px;padding:max(12px,env(safe-area-inset-top)) 0 10px;position:sticky;top:0;background:var(--bg);z-index:3}.hd a{width:46px;height:46px;display:grid;place-items:center;text-decoration:none;font-size:1.7rem;margin-left:-12px}.hd h2{font-size:1.4rem;flex:1;line-height:1.1}
 .hd select{height:44px;width:104px;flex:none;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);padding:0 8px;font-weight:700}
+html:not([lang=en]) .hd select{width:124px}
 #q{width:100%;height:50px;border-radius:16px;border:0;background:var(--card);padding:0 16px;font-size:16px;margin-bottom:14px}#q::placeholder{color:var(--muted)}
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}.tiles a{--k:#E4572E;background:var(--k);color:#fff;border-radius:22px;padding:14px;min-height:122px;text-decoration:none;display:flex;flex-direction:column;justify-content:space-between}.tiles a:first-child{grid-column:1/-1}.tiles a:active{transform:scale(.98)}
 .tiles svg{width:46px;height:46px}.tiles b{font-size:1.2rem;line-height:1.1;display:block}.tiles small{font-weight:600}
@@ -70,6 +73,7 @@ main{max-width:560px;margin:0 auto;padding:0 max(18px,env(safe-area-inset-right)
 <body>
 <p class="came" id="came" hidden></p>
 <main id="home">
+  <select id="lang" data-notr aria-label="Language"><option value="en">English</option><option value="ar">العربية</option><option value="es">Español</option><option value="fr">Français</option><option value="pt">Português</option><option value="de">Deutsch</option><option value="tr">Türkçe</option></select>
   <div class="scene">
     <svg viewBox="0 0 390 330" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
       <path d="M195-200V40" stroke="#120818" stroke-width="4"/><path d="M144 82c0-28 22-46 51-46s51 18 51 46z" fill="#FFC247"/><path d="M195 36c29 0 51 18 51 46h-24c0-22-8-38-27-46z" fill="#DE931B"/><ellipse cx="195" cy="82" rx="51" ry="8" fill="#FFF3D0"/>
@@ -129,6 +133,7 @@ var $ = function (id) { return document.getElementById(id); };
 function getLS(k) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : null; } catch (e) { return null; } }
 function setLS(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
 function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
+function nameTag(s) { return '<bdi data-notr>' + esc(s) + '</bdi>'; }   /* game names stay English in every language */
 try { sessionStorage.setItem('hub-seen', '1'); } catch (e) {} /* games skip their jump to this page for the rest of the visit */
 
 /* one line per game: id, name, short name, address, fewest and most players, kind, one-liner, two colours, search words (Arabic too), chips, save prefix, icon */
@@ -298,7 +303,7 @@ addEventListener('hashchange', closeSheets);
 function jcode() { return $('jc').value.toUpperCase().replace(/[^A-Z0-9]/g, ''); }
 function openJoin() {
   var r = recents(6), rest = games.filter(function (g) { return r.indexOf(g) < 0; }).sort(function (a, b) { return a.short < b.short ? -1 : 1; });
-  $('jg').innerHTML = '<button type="button" data-j="night">A whole Game Night</button>' + r.concat(rest).map(function (g) { return '<button type="button" data-j="' + g.id + '"><i style="background:' + g.c1 + '">' + g.icon + '</i>' + esc(g.short) + '</button>'; }).join('');
+  $('jg').innerHTML = '<button type="button" data-j="night">A whole Game Night</button>' + r.concat(rest).map(function (g) { return '<button type="button" data-j="' + g.id + '"><i style="background:' + g.c1 + '">' + g.icon + '</i>' + nameTag(g.short) + '</button>'; }).join('');
   $('jc').value = ''; joinLook(); openSheet('joinSheet', $('jc'));
 }
 function joinLook() { var c = jcode(); [].forEach.call($('jg').children, function (b) { b.hidden = c.length === 5 && b.dataset.j !== 'spade'; }); $('jm').textContent = c.length < 4 ? 'Type the code, then tap the game they are playing.' : 'Now tap the game they are playing.'; }
@@ -344,9 +349,9 @@ function drawPlan() {
   setLS('gn-plan', plan.length ? plan : null);
   $('nightGames').innerHTML = NIGHT.map(function (id) {
     var g = by[id], n = rounds(id);
-    return '<div class="nrow' + (n ? ' on' : '') + '"><span>' + esc(g.name) + '<small>' + (g.min === g.max ? g.min : g.min + '–' + g.max) + ' players</small></span><button type="button" data-less="' + id + '" aria-label="Fewer rounds of ' + esc(g.name) + '">−</button><output>' + (n ? n + ' round' + (n > 1 ? 's' : '') : 'off') + '</output><button type="button" data-more="' + id + '" aria-label="More rounds of ' + esc(g.name) + '">+</button></div>';
+    return '<div class="nrow' + (n ? ' on' : '') + '"><span>' + nameTag(g.name) + '<small>' + (g.min === g.max ? g.min : g.min + '–' + g.max) + ' players</small></span><button type="button" data-less="' + id + '" aria-label="Fewer rounds of ' + esc(g.name) + '">−</button><output>' + (n ? n + ' round' + (n > 1 ? 's' : '') : 'off') + '</output><button type="button" data-more="' + id + '" aria-label="More rounds of ' + esc(g.name) + '">+</button></div>';
   }).join('');
-  $('nightOrder').innerHTML = plan.length ? plan.map(function (p, i) { return '<li><span>' + (i + 1) + '. ' + esc(by[p[0]].name) + ' × ' + p[1] + '</span><button type="button" data-up="' + i + '" aria-label="Move up"' + (i ? '' : ' disabled') + '>↑</button><button type="button" data-up="' + (i + 1) + '" aria-label="Move down"' + (i < plan.length - 1 ? '' : ' disabled') + '>↓</button></li>'; }).join('') : '<li><span>Tap + on a game below, or pick a quick mix.</span></li>';
+  $('nightOrder').innerHTML = plan.length ? plan.map(function (p, i) { return '<li><span>' + (i + 1) + '. ' + nameTag(by[p[0]].name) + ' × ' + p[1] + '</span><button type="button" data-up="' + i + '" aria-label="Move up"' + (i ? '' : ' disabled') + '>↑</button><button type="button" data-up="' + (i + 1) + '" aria-label="Move down"' + (i < plan.length - 1 ? '' : ' disabled') + '>↓</button></li>'; }).join('') : '<li><span>Tap + on a game below, or pick a quick mix.</span></li>';
   $('nightStart').disabled = !plan.length;
 }
 function tab(w) { ['host', 'join'].forEach(function (x) { $('tab-' + x).setAttribute('aria-selected', x === w); $('pane-' + x).hidden = x !== w; }); }
@@ -413,10 +418,10 @@ $('nightJoin').addEventListener('click', joinNight);
 $('nightCode').addEventListener('keydown', function (e) { if (e.key === 'Enter') joinNight(); });
 
 var KC = { party: '#E4572E', cards: '#A23B86', board: '#1E8573', quiz: '#2F6BD8', puzzle: '#B9720F' };
-function row(g) { return '<a class="row" data-g="' + g.id + '" href="' + g.href + '"><span class="em" style="background:' + g.c1 + '">' + g.icon + '</span><span><b>' + esc(g.name) + '</b><small>' + esc(g.line) + '</small></span><span class="pl">' + g.pl + '</span></a>'; }
+function row(g) { return '<a class="row" data-g="' + g.id + '" href="' + g.href + '"><span class="em" style="background:' + g.c1 + '">' + g.icon + '</span><span><b>' + nameTag(g.name) + '</b><small>' + esc(g.line) + '</small></span><span class="pl">' + g.pl + '</span></a>'; }
 function lately() { /* the last few games opened on this phone */
   resumes(); var r = recents(4);
-  return r.length ? '<h3 class="lt">Played lately</h3><div class="late">' + r.map(function (g) { return '<a data-g="' + g.id + '" href="' + g.href + '"><span class="em" style="background:' + g.c1 + '">' + g.icon + '</span>' + esc(g.short) + '</a>'; }).join('') + '</div>' : '';
+  return r.length ? '<h3 class="lt">Played lately</h3><div class="late">' + r.map(function (g) { return '<a data-g="' + g.id + '" href="' + g.href + '"><span class="em" style="background:' + g.c1 + '">' + g.icon + '</span>' + nameTag(g.short) + '</a>'; }).join('') + '</div>' : '';
 }
 function draw() {
   var h = location.hash.slice(1), k = KN[h] ? h : '', q = $('q').value, n = +$('who').value, home = !k && h !== 'games';
@@ -429,18 +434,21 @@ function draw() {
   search($('res'), q, n, k, row, 'rows');
 }
 function refresh() {
-  $('cont').innerHTML = resumes().slice(0, 1).map(function (x) { return '<div class="back"><a data-g="' + x.id + '" href="' + x.href + '"><span class="em" style="background:' + (x.g ? x.g.c1 : '#C8452C') + '">' + (x.g ? x.g.icon : kindIcon('party')) + '</span><span><b>' + esc(x.name) + '</b><small>Continue · ' + esc(x.what) + '</small></span><u aria-hidden="true">›</u></a><button class="x" type="button" data-hide="' + x.id + '" aria-label="Remove">×</button></div>'; }).join('');
+  $('cont').innerHTML = resumes().slice(0, 1).map(function (x) { return '<div class="back"><a data-g="' + x.id + '" href="' + x.href + '"><span class="em" style="background:' + (x.g ? x.g.c1 : '#C8452C') + '">' + (x.g ? x.g.icon : kindIcon('party')) + '</span><span><b>' + nameTag(x.name) + '</b><small>Continue · ' + esc(x.what) + '</small></span><u aria-hidden="true">›</u></a><button class="x" type="button" data-hide="' + x.id + '" aria-label="Remove">×</button></div>'; }).join('');
 }
 function roll() {
   $('die').classList.remove('hop'); void $('die').getBoundingClientRect(); $('die').classList.add('hop');
   var g = pick(0);
-  $('pickIn').innerHTML = '<span class="em" style="background:' + g.c1 + '">' + g.icon + '</span><h2>' + esc(g.name) + '</h2><p class="msg">' + esc(g.line) + ' ' + g.pl + (/teams/.test(g.pl) ? '.' : ' players.') + '</p><a class="big" data-g="' + g.id + '" href="' + g.href + '">Play</a><button class="link" type="button" id="again">Roll again</button><button class="link" type="button" data-close>Not now</button>';
+  $('pickIn').innerHTML = '<span class="em" style="background:' + g.c1 + '">' + g.icon + '</span><h2>' + nameTag(g.name) + '</h2><p class="msg">' + esc(g.line) + ' ' + g.pl + (/teams/.test(g.pl) ? '.' : ' players.') + '</p><a class="big" data-g="' + g.id + '" href="' + g.href + '">Play</a><button class="link" type="button" id="again">Roll again</button><button class="link" type="button" data-close>Not now</button>';
   setTimeout(function () { if ($('pickSheet').hidden) openSheet('pickSheet', $('pickIn').querySelector('a')); }, matchMedia('(prefers-reduced-motion:reduce)').matches ? 0 : 640);
 }
 $('die').addEventListener('click', roll); $('roll').addEventListener('click', roll);
 $('pickIn').addEventListener('click', function (e) { if (e.target.id === 'again') { closeSheets(); roll(); } });
 $('q').addEventListener('input', draw); $('who').addEventListener('change', draw);
 addEventListener('hashchange', function () { $('q').value = ''; draw(); scrollTo(0, 0); });
+/* the language every game follows; saved on this phone, English unless changed */
+$("lang").value = getLS("gn-lang") || "en"; if (!$("lang").value) $("lang").value = "en";
+$("lang").addEventListener("change", function () { setLS("gn-lang", this.value); location.reload(); });
 draw();
 
 

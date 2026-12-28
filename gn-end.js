@@ -158,7 +158,7 @@
 
   function build(canR, players) {
     var tiles = suggest(players).map(function (c) {
-      return '<a class="gne-tile" href="' + esc(c.g.path) + '"><span class="gne-ico" aria-hidden="true">' + c.g.icon + '</span><span><b>' + esc(c.g.name) + '</b><span class="l">' + esc(c.g.line) + '</span></span><span class="gne-chip">' + esc(c.why) + '</span></a>';
+      return '<a class="gne-tile" href="' + esc(c.g.path) + '"><span class="gne-ico" aria-hidden="true">' + c.g.icon + '</span><span><b>' + '<bdi data-notr>' + esc(c.g.name) + '</bdi>' + '</b><span class="l">' + esc(c.g.line) + '</span></span><span class="gne-chip">' + esc(c.why) + '</span></a>';
     }).join('');
     return '<div class="gne-card" role="document">' +
       '<p class="gne-from">🎉 That\'s a wrap</p>' +

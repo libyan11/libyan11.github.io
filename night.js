@@ -251,7 +251,7 @@
   }
   function listHTML(v) {
     return '<ol class="gn-list">' + v.list.map(function (g, i) {
-      return '<li class="' + (i === v.idx ? 'on' : i < v.idx ? 'past' : '') + '"><span>' + (i + 1) + '. ' + esc(CATALOG[g.g].name) + '</span><small>' + (i === v.idx ? (v.done || 0) + ' of ' + g.rounds : g.rounds) + ' round' + (g.rounds === 1 ? '' : 's') + '</small></li>';
+      return '<li class="' + (i === v.idx ? 'on' : i < v.idx ? 'past' : '') + '"><span>' + (i + 1) + '. ' + '<bdi data-notr>' + esc(CATALOG[g.g].name) + '</bdi>' + '</span><small>' + (i === v.idx ? (v.done || 0) + ' of ' + g.rounds : g.rounds) + ' round' + (g.rounds === 1 ? '' : 's') + '</small></li>';
     }).join('') + '</ol>';
   }
   function paint() {
@@ -261,14 +261,14 @@
     if (!v) { pill.innerHTML = '<b>Game Night</b> <span>connecting…</span>'; return; }
     var g = v.list[v.idx];
     pill.className = 'gn-pill' + (v.votes ? ' vote' : '');
-    pill.innerHTML = '<b>Night ' + (v.idx + 1) + '/' + v.list.length + '</b><span>' + (g ? esc(CATALOG[g.g].name) + ' · ' + (v.done || 0) + '/' + g.rounds : '') + (v.votes ? ' · skip ' + v.votes + '/' + v.need : '') + '</span>';
+    pill.innerHTML = '<b>Night ' + (v.idx + 1) + '/' + v.list.length + '</b><span>' + (g ? '<bdi data-notr>' + esc(CATALOG[g.g].name) + '</bdi>' + ' · ' + (v.done || 0) + '/' + g.rounds : '') + (v.votes ? ' · skip ' + v.votes + '/' + v.need : '') + '</span>';
     var html = '';
     if (!N.name) html = '<div class="gn-box"><h2>Join the <b>Game Night</b></h2><p>Type your name. It is used in every game tonight.</p><input class="gn-input" id="gnName" maxlength="14" placeholder="Your name"><div class="gn-btns"><button class="gold" type="button" data-gn="name">Join</button></div></div>';
     else if (v.over) html = '<div class="gn-box"><h2>Game Night <b>over!</b></h2><p>Final scores after ' + v.list.length + ' games.</p>' + scoresHTML(v) + '<div class="gn-btns"><a class="gold" href="/" data-gn="home">Back to Game Night</a></div></div>';
     else if (v.move) {
       var left = Math.max(0, Math.ceil(((N.host ? N.move.at : localMoveAt) - Date.now()) / 1000));
       var nx = v.list[v.move.to];
-      html = '<div class="gn-box"><p class="gn-eyebrow">' + (v.move.why === 'skip' ? 'Skipped' : 'Next game') + '</p><h2>' + (nx ? esc(CATALOG[nx.g].name) : '') + '</h2><div class="gn-big" id="gnLeft">' + left + '</div>' + scoresHTML(v) +
+      html = '<div class="gn-box"><p class="gn-eyebrow">' + (v.move.why === 'skip' ? 'Skipped' : 'Next game') + '</p><h2>' + (nx ? '<bdi data-notr>' + esc(CATALOG[nx.g].name) + '</bdi>' : '') + '</h2><div class="gn-big" id="gnLeft">' + left + '</div>' + scoresHTML(v) +
         (N.host ? '<div class="gn-btns"><button type="button" data-gn="stay">Stay: one more round here</button><button class="gold" type="button" data-gn="go">Go now</button></div>' : '<p>Everyone moves over together.</p>') + '</div>';
     } else if (open === 'panel') {
       html = '<div class="gn-box"><h2>Game <b>Night</b></h2><p>Code <b>' + esc(v.code) + '</b> · host ' + esc(v.host) + ' · ' + (v.members || []).length + ' here</p><p>Invite friends: <b>' + esc(location.host) + '/?join=' + esc(v.code) + '</b> <button type="button" data-gn="invite" style="background:none;border:1px solid rgba(255,255,255,.2);color:#F4F2FA;border-radius:999px;padding:3px 10px;cursor:pointer;font:inherit;font-size:12px">' + (navigator.share ? 'Share' : 'Copy') + '</button></p>' + listHTML(v) +
